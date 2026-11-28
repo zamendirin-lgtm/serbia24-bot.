@@ -622,5 +622,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "99777788ec00937e41e110c01f2269419e643064a8b730e822402116d7069dc8": {
+    "url": "https://savacentar.rs/dogadjaji/tijana-bogicevic/",
+    "event_start": "2026-12-17T00:00:00+01:00",
+    "published_at": "2026-11-28T18:58:27.132977+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Tijana Bogićević",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
