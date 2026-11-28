@@ -634,5 +634,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "29e43947309de277e020114c81130e4369eb9e79e83fc55677cb33f236d7941d": {
+    "url": "https://mtsdvorana.rs/dogadjaj/kerber",
+    "event_start": "2026-12-08T20:00:00+01:00",
+    "published_at": "2026-11-28T20:59:15.204912+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "KERBER",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
