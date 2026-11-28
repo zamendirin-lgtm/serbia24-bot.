@@ -1306,6 +1306,7 @@ def main() -> int:
             "checked_at": now.isoformat(), "sources": source_health,
             "candidate_count": len(events), "shortlist_count": len(shortlisted),
             "posted_today": daily_count, "target_topic": target_topic(now),
+            "outcome": "collected",
         }
         path = Path("reports/afisha_health.json")
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -1314,12 +1315,27 @@ def main() -> int:
         print("Afisha health report:", json.dumps(report, ensure_ascii=False))
     except OSError:
         print("Afisha health report could not be written.")
+
+    def record_outcome(outcome: str) -> None:
+        try:
+            status = dict(report)
+            status["outcome"] = outcome
+            Path("reports").mkdir(exist_ok=True)
+            Path("reports/afisha_health.json").write_text(
+                json.dumps(status, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf8",
+            )
+            print("Afisha final outcome:", outcome)
+        except (OSError, UnboundLocalError):
+            print("Afisha outcome:", outcome)
+
     print(f"Event candidates: {len(events)}, ranked shortlist: {len(shortlisted)}, "
           f"today already: {daily_count}/{MAX_DAILY_POSTS}.")
     # A Friday roundup replaces one ordinary publication, never increases the cap.
     if now.astimezone(TZ).weekday() == 4 and posting_slot(now) == 2:
         from afisha_weekend import maybe_publish_weekend
         if maybe_publish_weekend(session, token, chat, shortlisted, seen, now, dry=dry):
+            record_outcome("published_weekend_roundup" if not dry else "dry_run")
             return 0
 
     published = False
@@ -1332,6 +1348,7 @@ def main() -> int:
         post = format_event(event, approved.title_ru, approved.summary_ru, reminder=reminder)
         if not publication_allowed(datetime.now(TZ), initial=initial, seen=seen):
             print("Publication blocked: quiet hours started before message could be sent.")
+            record_outcome("quiet_hours")
             return 0
         if dry:
             print(f"AI approved via {approved.provider}, score {approved.interest_score}.")
@@ -1387,9 +1404,13 @@ def main() -> int:
             print(f"One quality Afisha event published. AI editor: {approved.provider}.")
             published = True
             break  # one per check and slot; maximum 6 per Belgrade calendar day
+        record_outcome("telegram_send_failed")
         return 1
     if not published:
         print("No editorially approved event; quality over quantity.")
+        record_outcome("no_candidates" if not shortlisted else "no_editorial_approval")
+    else:
+        record_outcome("dry_run" if dry else "published")
     return 0
 
 
