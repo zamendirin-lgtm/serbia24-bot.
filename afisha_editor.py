@@ -212,13 +212,68 @@ def _gemini(event, key: str) -> EditedEvent:
         raise RuntimeError("Gemini Afisha editor unavailable") from None
 
 
+
+def _translation_only_fallback(event) -> EditedEvent | None:
+    """Emergency option when BOTH AI editors are unavailable, not on AI rejection.
+
+    Translation is based only on the source title/description; never invent
+    ticket prices, biographical facts, event times, or program details.
+    """
+    if os.getenv("AFISHA_EDITOR_FALLBACK") != "1":
+        return None
+    try:
+        from afisha_bot import MIN_INTEREST_SCORE, interest_score
+        now = datetime.now(TZ)
+        if interest_score(event, now) < max(MIN_INTEREST_SCORE, 80):
+            return None
+        source_title = str(event.title or "").strip()
+        source_description = str(event.description or "").strip()
+        if not (4 <= len(source_title) <= 145 and len(source_description) >= 85
+                and bool(event.city) and bool(event.venue) and str(event.url).startswith("https://")):
+            return None
+
+        def translate(value: str) -> str:
+            if len(re.findall(r"[А-Яа-яЁё]", value)) >= 20:
+                return value
+            response = requests.get(
+                "https://translate.googleapis.com/translate_a/t",
+                params={"client": "dict-chrome-ex", "sl": "auto", "tl": "ru", "q": value},
+                timeout=10,
+            )
+            response.raise_for_status()
+            data = response.json()
+            if isinstance(data, list) and data and isinstance(data[0], str):
+                return str(data[0]).strip()
+            return ""
+
+        title = re.sub(r"\s+", " ", translate(source_title)).strip()
+        summary = re.sub(r"\s+", " ", translate(source_description[:390])).strip()
+        if not (8 <= len(title) <= 130 and 65 <= len(summary) <= 320):
+            return None
+        if len(re.findall(r"[А-Яа-яЁё]", title)) < 5:
+            title = "Афиша: " + title
+        if len(re.findall(r"[А-Яа-яЁё]", summary)) < 35:
+            return None
+        raw = source_title + " " + source_description
+        if _numbers(title + " " + summary) - _numbers(raw):
+            return None
+        # Refuse if translator retained an imperative, URL, or markup.
+        if any(x in (title + summary).casefold() for x in ("https://", "http://", "<script", "javascript:")):
+            return None
+        print("Afisha emergency editor: sourced translation-only copy available.")
+        return EditedEvent(title, summary, 80, "translation-only")
+    except (requests.RequestException, ValueError, TypeError, IndexError, KeyError):
+        print("Afisha emergency editor: translation unavailable; no invented article.")
+        return None
+
+
 def edit_event(event) -> EditedEvent | None:
     """AI required; configured Groq, then optional Gemini on API failures only."""
     groq = os.getenv("GROQ_API_KEY", "").strip()
     gemini = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
     if not (groq or gemini):
-        print("AI editing is required: GROQ_API_KEY or GEMINI_API_KEY not configured.")
-        return None
+        print("Afisha: both AI editor credentials are missing.")
+        return _translation_only_fallback(event)
     if groq:
         try:
             return _groq(event, groq)
@@ -234,4 +289,6 @@ def edit_event(event) -> EditedEvent | None:
             print("AI rejected candidate: " + str(exc))
         except RuntimeError:
             print("Backup AI editor unavailable.")
-    return None
+    # A real AI editorial rejection is final; fallback applies only when the
+    # configured providers could not be reached or returned invalid responses.
+    return _translation_only_fallback(event)

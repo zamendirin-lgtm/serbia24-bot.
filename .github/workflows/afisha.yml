@@ -28,6 +28,7 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Run Afisha unit tests
+        id: tests
         run: python -m unittest discover -s tests -p 'test_afisha*.py' -v
       # Verified Telegram @Serbia24Afisha with the existing bot; reuse it as safe default.
       - name: Check Telegram destination
@@ -58,6 +59,7 @@ jobs:
       # A commit marked [afisha-publish] explicitly authorizes one catch-up post.
       # Normal code/configuration pushes remain read-only, to avoid noise.
       - name: Discover and publish selected events
+        id: publish
         if: steps.dest.outputs.ready == 'true' && (github.event_name != 'push' || contains(github.event.head_commit.message, '[afisha-publish]'))
         env:
           AFISHA_BOT_TOKEN: ${{ secrets.AFISHA_BOT_TOKEN || secrets.PROPERTY_BOT_TOKEN }}
@@ -70,6 +72,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           EDITOR_MODEL: 'gemini-3.5-flash-lite'
+          AFISHA_EDITOR_FALLBACK: '1' # verified source translation only if all AI endpoints fail
         run: python afisha_bot.py
       - name: Safely persist Afisha history
         if: steps.dest.outputs.ready == 'true' && (github.event_name != 'push' || contains(github.event.head_commit.message, '[afisha-publish]'))
@@ -92,3 +95,12 @@ jobs:
           path: reports/afisha_health.json
           if-no-files-found: ignore
           retention-days: 7
+      - name: Record safe Afisha heartbeat in repository
+        if: always()
+        env:
+          AFISHA_STATUS_EVENT: ${{ github.event_name }}
+          AFISHA_STATUS_TESTS: ${{ steps.tests.outcome }}
+          AFISHA_STATUS_DEST: ${{ steps.dest.outputs.ready }}
+          AFISHA_STATUS_PUBLISH: ${{ steps.publish.outcome }}
+          AFISHA_STATUS_EDITOR: ${{ secrets.GROQ_API_KEY != '' || secrets.GEMINI_API_KEY != '' || secrets.GOOGLE_API_KEY != '' }}
+        run: python scripts/persist_afisha_health.py
