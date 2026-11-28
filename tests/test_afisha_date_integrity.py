@@ -1,6 +1,7 @@
 """Regression: public event dates and prices supersede stale machine metadata."""
 import unittest
-from datetime import datetime
+from dataclasses import replace
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from afisha_bot import parse_jsonld_events
@@ -30,6 +31,15 @@ SOURCE = """
 """
 
 class DateIntegrityTests(unittest.TestCase):
+    @staticmethod
+    def future_event():
+        # The page fixture deliberately uses November 2026. Keep the editorial
+        # tense tests future-facing after that date instead of silently
+        # turning a regression check into a time-dependent failure.
+        event = parse_jsonld_events(SOURCE, URL)[0]
+        tomorrow = datetime.now(ZoneInfo("Europe/Belgrade")) + timedelta(days=7)
+        return replace(event, start=tomorrow, end=tomorrow + timedelta(days=1))
+
     def test_public_dates_override_discordant_jsonld(self):
         items = parse_jsonld_events(SOURCE, URL)
         self.assertEqual(len(items), 1)
@@ -39,7 +49,7 @@ class DateIntegrityTests(unittest.TestCase):
         self.assertEqual(event.price, "Бесплатно (по данным источника)")
 
     def test_ai_cannot_claim_upcoming_event_already_happening(self):
-        event = parse_jsonld_events(SOURCE, URL)[0]
+        event = self.future_event()
         with self.assertRaises(EditRejected):
             _validate({
                 "publish": True, "interest_score": 85,
@@ -49,7 +59,7 @@ class DateIntegrityTests(unittest.TestCase):
             }, event, "test")
 
     def test_future_wording_is_accepted(self):
-        event = parse_jsonld_events(SOURCE, URL)[0]
+        event = self.future_event()
         edited = _validate({
             "publish": True, "interest_score": 82,
             "title_ru": "Международный фестиваль аккордеона",

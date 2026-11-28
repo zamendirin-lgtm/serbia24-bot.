@@ -28,8 +28,21 @@ jobs:
           python-version: '3.12'
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
-      - name: Run unit tests
-        run: python -m unittest discover -s tests -v
+      - name: Run news and shared utility unit tests
+        run: |
+          # A broken Afisha-only regression must not disable news publishing.
+          # Full cross-project tests still run independently in tests.yml.
+          for suite in \
+            test_bot.py \
+            test_context_guard.py \
+            test_editorial.py \
+            test_history.py \
+            test_language_guard.py \
+            test_news_bot_onboarding.py \
+            test_reader_quality.py \
+            test_serbia24_welcome.py; do
+            python -m unittest discover -s tests -p "$suite" -v
+          done
       - name: Check Telegram credentials
         id: credentials
         env:
