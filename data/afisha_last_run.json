@@ -1,12 +1,12 @@
 {
-  "checked_at_utc": "2026-11-29T14:59:30.843227+00:00",
+  "checked_at_utc": "2026-11-29T15:28:32.241802+00:00",
   "event": "schedule",
   "tests": "skipped",
   "telegram_destination_configured": true,
   "editor_credentials_configured": true,
   "publisher_step": "success",
   "last_post_at_utc": "2026-11-29T11:28:20.463053+00:00",
-  "hours_since_last_post": 3.5,
+  "hours_since_last_post": 4.0,
   "source_counts": {
     "approved": {
       "count": 1,
@@ -21,8 +21,8 @@
       "status": "events"
     },
     "subotica": {
-      "count": 6,
-      "status": "events"
+      "count": 0,
+      "status": "empty"
     },
     "sava_centar": {
       "count": 35,
@@ -33,15 +33,15 @@
       "status": "events"
     },
     "local_culture": {
-      "count": 4,
-      "status": "events"
+      "count": 0,
+      "status": "empty"
     },
     "mts_dvorana": {
       "count": 40,
       "status": "events"
     }
   },
-  "candidate_count": 153,
+  "candidate_count": 143,
   "shortlist_count": 24,
   "editorial_outcome": "no_editorial_approval",
   "reason": "no_editorial_approval"
