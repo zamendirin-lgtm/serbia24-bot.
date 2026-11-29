@@ -694,5 +694,17 @@
     "venue": "Белградская арена (Beogradska arena)",
     "is_free": false,
     "reminder": false
+  },
+  "7b4ef22672929f65f8836a26b51ac8d38c1864f7a63644f859258d9c0a8a7216": {
+    "url": "https://visitsubotica.rs/events/docek-svetog-nikole",
+    "event_start": "2026-12-06T18:00:00+01:00",
+    "published_at": "2026-11-29T21:00:32.390216+01:00",
+    "topic": "other",
+    "ai_editor": "groq",
+    "title": "Дочек Светог Николе",
+    "city": "Суботица и окрестности",
+    "venue": "Таванкут",
+    "is_free": false,
+    "reminder": false
   }
 }
