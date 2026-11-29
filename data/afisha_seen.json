@@ -682,5 +682,17 @@
     "venue": "",
     "is_free": true,
     "reminder": false
+  },
+  "28f7084a9c5f0ac2b30d7c58cf67a203eed9924655ca1f84c4adab4e617c7dee": {
+    "url": "https://arenabeograd.com/dogadjaj/vlado-georgiev-2/",
+    "event_start": "2026-12-04T00:00:00+01:00",
+    "published_at": "2026-11-29T18:11:11.063880+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Vlado Georgiev",
+    "city": "Белград",
+    "venue": "Белградская арена (Beogradska arena)",
+    "is_free": false,
+    "reminder": false
   }
 }
