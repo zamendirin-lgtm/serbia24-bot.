@@ -658,5 +658,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "aa40d7f715d2e082a20acb25fad01c06ac408bfb12067afbc18d325425bdb79f": {
+    "url": "https://savacentar.rs/dogadjaji/medja-gala-koncert-nacionalnog-ansambla-kolo-2/",
+    "event_start": "2026-12-27T00:00:00+01:00",
+    "published_at": "2026-11-29T10:29:35.592202+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Međa – Gala koncert Nacionalnog ansambla „Kolo“",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
