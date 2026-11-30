@@ -718,5 +718,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "15254b7427338241a832bd98cbfc4ab9d997f012aab44c1edf3eb6dee98b75c9": {
+    "url": "https://mtsdvorana.rs/dogadjaj/chegi-bend-evolucija-ex-yu-muzike",
+    "event_start": "2026-12-10T20:00:00+01:00",
+    "published_at": "2026-11-30T11:31:39.997189+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "CHEGI BEND - EVOLUCIJA EX YU MUZIKE",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
