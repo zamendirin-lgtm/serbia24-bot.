@@ -742,5 +742,17 @@
     "venue": "Белградская арена (Beogradska arena)",
     "is_free": false,
     "reminder": false
+  },
+  "a726f3ad25dca1ef0d86555d4a3d857f6fa3480db7d0c5b0403f7e0f98dde7eb": {
+    "url": "https://savacentar.rs/dogadjaji/tamara-radjenovic/",
+    "event_start": "2026-12-28T00:00:00+01:00",
+    "published_at": "2026-11-30T15:14:59.048393+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Tamara Rađenović – Od opere do Hollywooda",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
