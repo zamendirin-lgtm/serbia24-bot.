@@ -706,5 +706,17 @@
     "venue": "Таванкут",
     "is_free": false,
     "reminder": false
+  },
+  "7e664815d0dc2c76c80d136243350858c69419053df2141909322189773214a1": {
+    "url": "https://savacentar.rs/dogadjaji/sergej-cetkovic/",
+    "event_start": "2026-12-25T00:00:00+01:00",
+    "published_at": "2026-11-30T09:53:25.151327+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Sergej Ćetković",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
