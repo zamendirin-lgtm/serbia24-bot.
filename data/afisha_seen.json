@@ -802,5 +802,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "ab86e2495de9c260ff8058c1ad9df73d35056b266874bad07cc732254de8e41a": {
+    "url": "https://novisad.travel/en/kalendar-dogadjaja/novosadski-nocni-bazar-decembar",
+    "event_start": "2026-12-04T00:00:00+01:00",
+    "published_at": "2026-12-01T19:59:43.899840+01:00",
+    "topic": "fair",
+    "ai_editor": "groq",
+    "title": "Novi Sad Night Market (December)",
+    "city": "Нови-Сад",
+    "venue": "",
+    "is_free": false,
+    "reminder": false
   }
 }
