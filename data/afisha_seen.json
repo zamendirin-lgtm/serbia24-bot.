@@ -766,5 +766,17 @@
     "venue": "",
     "is_free": false,
     "reminder": false
+  },
+  "9e642bba984aa04cf60b7ef8853d97deefc6c1112fa5f8ea47faf23c9d3168aa": {
+    "url": "https://mtsdvorana.rs/dogadjaj/carobnjak-iz-oza",
+    "event_start": "2027-01-31T12:00:00+01:00",
+    "published_at": "2026-12-01T10:49:40.501158+01:00",
+    "topic": "classical",
+    "ai_editor": "groq",
+    "title": "ČAROBNJAK IZ OZA",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
