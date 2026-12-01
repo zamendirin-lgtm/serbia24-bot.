@@ -778,5 +778,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "324001629a680511422e81551a497b0127807509a4783c420c382a375e9b708b": {
+    "url": "https://visitsubotica.rs/events/25-festival-ljubavi-i-vina-2",
+    "event_start": "2027-02-14T18:00:00+01:00",
+    "published_at": "2026-12-01T14:16:43.723030+01:00",
+    "topic": "festival",
+    "ai_editor": "groq",
+    "title": "25. Фестивал љубави и вина",
+    "city": "Суботица",
+    "venue": "Градска кућа, Суботица",
+    "is_free": false,
+    "reminder": false
   }
 }
