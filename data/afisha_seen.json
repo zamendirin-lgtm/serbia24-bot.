@@ -814,5 +814,17 @@
     "venue": "",
     "is_free": false,
     "reminder": false
+  },
+  "c7169a5750f9e5a19c634b49f6f78ca30274d5f7cb4402920eeaace2ae8f8b7c": {
+    "url": "https://savacentar.rs/dogadjaji/novogodisnji-gala-koncert-bojan-sudjic-i-virtuozi/",
+    "event_start": "2027-01-01T00:00:00+01:00",
+    "published_at": "2026-12-02T10:41:36.813583+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Novogodišnji gala koncert – Bojan Suđić i Virtuozi",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
