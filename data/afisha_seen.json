@@ -826,5 +826,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "b3ba0abfcdd00457b8854d64de427be457814606d313d517baf4a919a48d14c0": {
+    "url": "https://savacentar.rs/dogadjaji/lexington-3/",
+    "event_start": "2026-12-30T00:00:00+01:00",
+    "published_at": "2026-12-02T14:17:23.643171+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Lexington",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
