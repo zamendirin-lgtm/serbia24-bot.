@@ -850,5 +850,17 @@
     "venue": "Ložionica, Ulica Ideja 2",
     "is_free": false,
     "reminder": false
+  },
+  "cfc5813b7ac6c2c9a3e0f5016d1630d3a162ae3cd14d76ba794c70326e3edd4e": {
+    "url": "https://lozionica.rs/pojedinacni-dogadjaj/pismo-deda-mrazu/",
+    "event_start": "2026-12-16T18:00:00+01:00",
+    "published_at": "2026-12-02T20:08:26.356420+01:00",
+    "topic": "workshop",
+    "ai_editor": "groq",
+    "title": "Pismo Deda Mrazu",
+    "city": "Белград",
+    "venue": "Ložionica, Ulica Ideja 2",
+    "is_free": false,
+    "reminder": false
   }
 }
