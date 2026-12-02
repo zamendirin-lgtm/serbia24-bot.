@@ -838,5 +838,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "e135b69aa8a9fef9c39e40a7d9d95b2960176088a67fd980c31cfb7d5a3f36b0": {
+    "url": "https://lozionica.rs/pojedinacni-dogadjaj/novogodisnji-ukrasi/",
+    "event_start": "2026-12-09T18:00:00+01:00",
+    "published_at": "2026-12-02T17:26:58.485418+01:00",
+    "topic": "workshop",
+    "ai_editor": "groq",
+    "title": "Novogodišnji ukrasi",
+    "city": "Белград",
+    "venue": "Ložionica, Ulica Ideja 2",
+    "is_free": false,
+    "reminder": false
   }
 }
