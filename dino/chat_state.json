@@ -1,7 +1,7 @@
 {
-  "offset": 859917589,
-  "last_check_utc": "2026-12-02T13:51:10.541838+00:00",
-  "total_replies": 13,
+  "offset": 859917601,
+  "last_check_utc": "2026-12-02T16:01:18.477228+00:00",
+  "total_replies": 14,
   "last_spontaneous_at": 1796218214,
   "announcement_message_id": 741503,
   "bot_message_ids": [
@@ -10,12 +10,13 @@
     741565,
     741566,
     741568,
-    741722
+    741722,
+    741735
   ],
   "style": {
-    "seen": 143,
-    "short": 129,
-    "questions": 29,
+    "seen": 155,
+    "short": 139,
+    "questions": 39,
     "emoji": 0,
     "slang": {},
     "topics": {
