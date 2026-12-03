@@ -898,5 +898,17 @@
     "venue": "",
     "is_free": false,
     "reminder": false
+  },
+  "5d7b0d6b47091b420eb97af5e75d7a235c7270851390f8b659c19571c26442a2": {
+    "url": "https://mtsdvorana.rs/dogadjaj/mrki-nisam-ti-ispricao",
+    "event_start": "2026-12-21T20:00:00+01:00",
+    "published_at": "2026-12-03T20:08:27.058769+01:00",
+    "topic": "other",
+    "ai_editor": "groq",
+    "title": "MRKI - Nisam ti ispričao",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
