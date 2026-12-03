@@ -874,5 +874,17 @@
     "venue": "Петроварадинская крепость",
     "is_free": false,
     "reminder": false
+  },
+  "6094726db036c376957a69fe0ff3c97a2e6416bc02338bec7c0787aedeb06c89": {
+    "url": "https://savacentar.rs/dogadjaji/legendary-rock-voices/",
+    "event_start": "2027-01-21T00:00:00+01:00",
+    "published_at": "2026-12-03T14:25:58.579520+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Legendary Rock Voices",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
