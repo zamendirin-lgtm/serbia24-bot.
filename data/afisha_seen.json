@@ -862,5 +862,17 @@
     "venue": "Ložionica, Ulica Ideja 2",
     "is_free": false,
     "reminder": false
+  },
+  "6f440bbfef196d224c93c399a777dfb0542cf8d19128c58bad19a05119f542cf": {
+    "url": "https://www.exitfest.org/exit-2027",
+    "event_start": "2027-07-01T00:00:00+02:00",
+    "published_at": "2026-12-03T10:51:36.063585+01:00",
+    "topic": "festival",
+    "ai_editor": "groq",
+    "title": "EXIT 2027 — возвращение фестиваля в Нови-Сад",
+    "city": "Нови-Сад",
+    "venue": "Петроварадинская крепость",
+    "is_free": false,
+    "reminder": false
   }
 }
