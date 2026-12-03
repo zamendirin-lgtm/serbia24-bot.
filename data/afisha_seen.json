@@ -886,5 +886,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "3749c3535a0246c867918f07800ee375c2832b393d0960a3364e850d3f0b633f": {
+    "url": "https://novisad.travel/en/kalendar-dogadjaja/berza-vinila-kompakt-diskova-kaseta-stripova-i-knjiga",
+    "event_start": "2026-12-12T00:00:00+01:00",
+    "published_at": "2026-12-03T17:35:10.889717+01:00",
+    "topic": "fair",
+    "ai_editor": "groq",
+    "title": "Vinyl, CD, Cassette, Comics, and Book Fair",
+    "city": "Нови-Сад",
+    "venue": "",
+    "is_free": false,
+    "reminder": false
   }
 }
