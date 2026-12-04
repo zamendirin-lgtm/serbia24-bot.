@@ -958,5 +958,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "af61a9a675a692b6ace0f89b8571b459ea0b35fbebddc0691d69b15e2684a58f": {
+    "url": "https://lozionica.rs/pojedinacni-dogadjaj/novogodisnja-cestitka/",
+    "event_start": "2026-12-24T18:00:00+01:00",
+    "published_at": "2026-12-04T19:38:56.317962+01:00",
+    "topic": "workshop",
+    "ai_editor": "groq",
+    "title": "Novogodišnja čestitka",
+    "city": "Белград",
+    "venue": "Ložionica, Ulica Ideja 2",
+    "is_free": false,
+    "reminder": false
   }
 }
