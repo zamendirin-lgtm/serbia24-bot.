@@ -970,5 +970,17 @@
     "venue": "Ložionica, Ulica Ideja 2",
     "is_free": false,
     "reminder": false
+  },
+  "7d03f6226bad7b3563ac7f8f8b38f7f341f7346dd7db219b5f7797481586332b": {
+    "url": "https://mtsdvorana.rs/dogadjaj/projekcija-filma-djavolja-kupka",
+    "event_start": "2026-12-05T17:00:00+01:00",
+    "published_at": "2026-12-04T21:29:58.968302+01:00",
+    "topic": "cinema",
+    "ai_editor": "groq",
+    "title": "Projekcija filma ĐAVOLJA KUPKA",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 2",
+    "is_free": false,
+    "reminder": false
   }
 }
