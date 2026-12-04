@@ -922,5 +922,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "12143c94c0b3c9a7c8d7dc5f184804e4d30622c512da3aa1730d0fbee01a9d73": {
+    "url": "https://savacentar.rs/dogadjaji/valery-meladze/",
+    "event_start": "2027-02-12T00:00:00+01:00",
+    "published_at": "2026-12-04T11:17:22.786844+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Valery Meladze",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
