@@ -934,5 +934,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "d0947a1f09f5f817638c8ca94e46e04f6bf32fe7b9795682b537ef46888df683": {
+    "url": "https://lozionica.rs/pojedinacni-dogadjaj/moja-kugla-za-jelku/",
+    "event_start": "2026-12-09T18:00:00+01:00",
+    "published_at": "2026-12-04T13:14:09.072971+01:00",
+    "topic": "workshop",
+    "ai_editor": "groq",
+    "title": "Moja kugla za jelku",
+    "city": "Белград",
+    "venue": "Ložionica, Ulica Ideja 2",
+    "is_free": false,
+    "reminder": false
   }
 }
