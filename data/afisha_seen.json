@@ -946,5 +946,17 @@
     "venue": "Ložionica, Ulica Ideja 2",
     "is_free": false,
     "reminder": false
+  },
+  "cfcd80ab45d274f79697248c23b11b29c82361f1d7382630404d426b0a0258e6": {
+    "url": "https://mtsdvorana.rs/dogadjaj/isak-sabanovic",
+    "event_start": "2026-12-05T20:00:00+01:00",
+    "published_at": "2026-12-04T16:42:44.720468+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "ISAK ŠABANOVIĆ",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
