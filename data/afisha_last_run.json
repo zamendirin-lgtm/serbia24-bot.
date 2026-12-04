@@ -1,12 +1,12 @@
 {
-  "checked_at_utc": "2026-12-04T15:21:18.276430+00:00",
+  "checked_at_utc": "2026-12-04T15:45:10.972922+00:00",
   "event": "schedule",
   "tests": "skipped",
   "telegram_destination_configured": true,
   "editor_credentials_configured": true,
   "publisher_step": "success",
-  "last_post_at_utc": "2026-12-04T12:14:09.072971+00:00",
-  "hours_since_last_post": 3.1,
+  "last_post_at_utc": "2026-12-04T15:42:44.720468+00:00",
+  "hours_since_last_post": 0.0,
   "source_counts": {
     "approved": {
       "count": 1,
@@ -37,12 +37,12 @@
       "status": "events"
     },
     "mts_dvorana": {
-      "count": 43,
+      "count": 42,
       "status": "events"
     }
   },
-  "candidate_count": 157,
+  "candidate_count": 156,
   "shortlist_count": 24,
-  "editorial_outcome": "no_editorial_approval",
-  "reason": "no_editorial_approval"
+  "editorial_outcome": "published",
+  "reason": "ok_or_no_change"
 }
