@@ -910,5 +910,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "c4de9d8a5a10b664389f3cf00ecc699cdd0dca17629cdbd8f9d5de1dc49ce8fa": {
+    "url": "https://savacentar.rs/dogadjaji/zikina-dinastija-zauvek/",
+    "event_start": "2027-01-26T00:00:00+01:00",
+    "published_at": "2026-12-04T08:24:16.560783+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Žikina dinastija zauvek",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
