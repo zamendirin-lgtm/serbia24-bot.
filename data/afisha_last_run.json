@@ -1,48 +1,15 @@
 {
-  "checked_at_utc": "2026-12-05T14:57:38.158130+00:00",
+  "checked_at_utc": "2026-12-05T15:26:20.404395+00:00",
   "event": "schedule",
   "tests": "skipped",
   "telegram_destination_configured": true,
   "editor_credentials_configured": true,
   "publisher_step": "success",
   "last_post_at_utc": "2026-12-05T14:54:49.572380+00:00",
-  "hours_since_last_post": 0.0,
-  "source_counts": {
-    "approved": {
-      "count": 1,
-      "status": "events"
-    },
-    "novi_sad_tourism": {
-      "count": 27,
-      "status": "events"
-    },
-    "run_bgd": {
-      "count": 27,
-      "status": "events"
-    },
-    "subotica": {
-      "count": 7,
-      "status": "events"
-    },
-    "sava_centar": {
-      "count": 31,
-      "status": "events"
-    },
-    "arena_and_snp": {
-      "count": 4,
-      "status": "events"
-    },
-    "local_culture": {
-      "count": 13,
-      "status": "events"
-    },
-    "mts_dvorana": {
-      "count": 39,
-      "status": "events"
-    }
-  },
-  "candidate_count": 149,
-  "shortlist_count": 24,
-  "editorial_outcome": "published",
+  "hours_since_last_post": 0.5,
+  "source_counts": {},
+  "candidate_count": null,
+  "shortlist_count": null,
+  "editorial_outcome": null,
   "reason": "ok_or_no_change"
 }
