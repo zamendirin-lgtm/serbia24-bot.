@@ -982,5 +982,17 @@
     "venue": "MTS Dvorana, Sala 2",
     "is_free": false,
     "reminder": false
+  },
+  "f81a8da458416026e96d49daa5142cd65c8b624e1c24322a0664783bb42d32bc": {
+    "url": "https://savacentar.rs/dogadjaji/novogodisnji-gala-koncert-plasido-domingo/",
+    "event_start": "2027-01-16T00:00:00+01:00",
+    "published_at": "2026-12-05T08:13:59.759101+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Novogodišnji gala koncert – Plasido Domingo",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
