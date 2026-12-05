@@ -1042,5 +1042,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "7c71ce91d3731d4ec72f5add6d4752917f6b16e7bb05cb8d9dae89e50762c7a7": {
+    "url": "https://arenabeograd.com/dogadjaj/smak/",
+    "event_start": "2026-12-16T00:00:00+01:00",
+    "published_at": "2026-12-05T20:00:14.419544+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "SMAK",
+    "city": "Белград",
+    "venue": "Белградская арена (Beogradska arena)",
+    "is_free": false,
+    "reminder": false
   }
 }
