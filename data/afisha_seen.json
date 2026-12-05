@@ -1018,5 +1018,17 @@
     "venue": "",
     "is_free": false,
     "reminder": false
+  },
+  "9f67045eff73c423b81a79e87580b3eea3a8dd81387ae94b33f08990a30723f0": {
+    "url": "https://savacentar.rs/dogadjaji/put-svile-2/",
+    "event_start": "2027-02-14T00:00:00+01:00",
+    "published_at": "2026-12-05T15:54:49.572380+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Put svile",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
