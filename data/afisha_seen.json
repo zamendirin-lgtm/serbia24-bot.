@@ -1006,5 +1006,17 @@
     "venue": "",
     "is_free": false,
     "reminder": false
+  },
+  "a2c0691c83e1c12aca82375df2fe365028b5eb48016ce41eb3d3d12f8571b508": {
+    "url": "https://novisad.travel/en/kalendar-dogadjaja/novosadski-nocni-bazar-decembar-2",
+    "event_start": "2026-12-18T00:00:00+01:00",
+    "published_at": "2026-12-05T12:58:57.339773+01:00",
+    "topic": "fair",
+    "ai_editor": "groq",
+    "title": "Novi Sad Night Market (December 2)",
+    "city": "Нови-Сад",
+    "venue": "",
+    "is_free": false,
+    "reminder": false
   }
 }
