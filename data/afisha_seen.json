@@ -1030,5 +1030,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "b4f1bff36a79ca4b3304d92e6188e05b22d13476ff0f3fe8b140bc3d773927f4": {
+    "url": "https://mtsdvorana.rs/dogadjaj/kako-sam-prestao-da-pevam-pod-tusem",
+    "event_start": "2026-12-18T20:00:00+01:00",
+    "published_at": "2026-12-05T18:15:04.986824+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Kako sam prestao da pevam pod tušem",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
