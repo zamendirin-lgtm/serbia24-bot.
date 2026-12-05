@@ -994,5 +994,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "26b5d3419aa601658e3250c998e5dd1384869d5badf8e27b8efb3bda41990f9a": {
+    "url": "https://novisad.travel/en/kalendar-dogadjaja/free-zone-film-festival",
+    "event_start": "2026-12-07T00:00:00+01:00",
+    "published_at": "2026-12-05T11:01:49.835022+01:00",
+    "topic": "cinema",
+    "ai_editor": "groq",
+    "title": "Free Zone Film Festival",
+    "city": "Нови-Сад",
+    "venue": "",
+    "is_free": false,
+    "reminder": false
   }
 }
