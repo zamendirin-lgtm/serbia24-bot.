@@ -1078,5 +1078,17 @@
     "venue": "Ložionica, Ulica Ideja 2",
     "is_free": false,
     "reminder": false
+  },
+  "4e239af5e1340d081a93babd5e95090c727909e8e35e961c8594b2555cad0b6c": {
+    "url": "https://www.kcgrad.rs/calendar/",
+    "event_start": "2026-12-19T23:00:00+01:00",
+    "published_at": "2026-12-06T16:27:51.407534+01:00",
+    "topic": "nightlife",
+    "ai_editor": "groq",
+    "title": "MAITAI Britpop Special II ft. Šajzerbiterlemon, Ghetto Uni & Daze (DJ set)",
+    "city": "Белград",
+    "venue": "KC Grad, Braće Krsmanović 4",
+    "is_free": false,
+    "reminder": false
   }
 }
