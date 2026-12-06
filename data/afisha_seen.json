@@ -1090,5 +1090,17 @@
     "venue": "KC Grad, Braće Krsmanović 4",
     "is_free": false,
     "reminder": false
+  },
+  "1d2fae71a9a304427d0e675ba888945c905ce8622ba263902de723951d2ab35b": {
+    "url": "https://novisad.travel/en/kalendar-dogadjaja/winter-model-car-fair",
+    "event_start": "2026-12-20T00:00:00+01:00",
+    "published_at": "2026-12-06T18:26:12.902333+01:00",
+    "topic": "fair",
+    "ai_editor": "groq",
+    "title": "Winter Model Car Fair",
+    "city": "Нови-Сад",
+    "venue": "",
+    "is_free": false,
+    "reminder": false
   }
 }
