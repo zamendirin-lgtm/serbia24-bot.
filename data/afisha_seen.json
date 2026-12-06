@@ -1066,5 +1066,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "1a23b46378a9d6a190acdaa7ba376b71dfc551ab3e6d7a9a0d140c0feb0ed1ce": {
+    "url": "https://lozionica.rs/pojedinacni-dogadjaj/fragmenti-nasilja/",
+    "event_start": "2026-12-06T20:00:00+01:00",
+    "published_at": "2026-12-06T12:55:52.931938+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Fragmenti nasilja",
+    "city": "Белград",
+    "venue": "Ložionica, Ulica Ideja 2",
+    "is_free": false,
+    "reminder": false
   }
 }
