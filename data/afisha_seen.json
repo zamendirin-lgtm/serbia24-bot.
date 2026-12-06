@@ -1054,5 +1054,17 @@
     "venue": "Белградская арена (Beogradska arena)",
     "is_free": false,
     "reminder": false
+  },
+  "8ad4f5d3c75a2fbb1b95a06b6aadee6b08cb1bf7afe107dec2741d6168e4063b": {
+    "url": "https://mtsdvorana.rs/dogadjaj/elektricni-orgazam",
+    "event_start": "2026-12-11T20:00:00+01:00",
+    "published_at": "2026-12-06T08:13:46.269693+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Električni orgazam",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
