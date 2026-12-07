@@ -1138,5 +1138,17 @@
     "venue": "",
     "is_free": false,
     "reminder": false
+  },
+  "7b3e6f4b20b429609b6f44087b0f5d5f8e2bd81a3b8304aac92017e5c8e059c2": {
+    "url": "https://mtsdvorana.rs/dogadjaj/silver-lady-big-bend-rts-stjepko-gut",
+    "event_start": "2026-12-23T20:00:00+01:00",
+    "published_at": "2026-12-07T13:09:45.114578+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "SILVER LADY – BIG BEND RTS & STJEPKO GUT",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
