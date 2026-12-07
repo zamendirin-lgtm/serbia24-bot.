@@ -1114,5 +1114,17 @@
     "venue": "Обала Лајоша Вермеша, Палић",
     "is_free": false,
     "reminder": false
+  },
+  "4ece32184f33c7d7f02fec4de4740675169bfd2c50c91f1e81f8395147a420f9": {
+    "url": "https://novisad.travel/en/kalendar-dogadjaja/goethe-fest",
+    "event_start": "2026-12-23T00:00:00+01:00",
+    "published_at": "2026-12-07T09:52:59.228937+01:00",
+    "topic": "cinema",
+    "ai_editor": "groq",
+    "title": "Goethe Fest",
+    "city": "Нови-Сад",
+    "venue": "",
+    "is_free": false,
+    "reminder": false
   }
 }
