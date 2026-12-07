@@ -1150,5 +1150,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "8a09899a559ccbf9d72c0e840ea2ec3b7d7afa1f9c5c32b61a86409a8e60bbf1": {
+    "url": "https://savacentar.rs/dogadjaji/aleksandar-sofronijevic-i-majstori-za-dusu-2/",
+    "event_start": "2027-02-25T00:00:00+01:00",
+    "published_at": "2026-12-07T15:13:21.713077+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Aleksandar Sofronijević i Majstori za dušu",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
