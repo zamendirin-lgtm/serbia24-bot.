@@ -1162,5 +1162,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "5518f34c5a7b030bab3aac2beeda8ae4da73533079b2184882a4191f07d1b9b4": {
+    "url": "https://mtsdvorana.rs/dogadjaj/ibrica-jusic",
+    "event_start": "2026-12-28T20:00:00+01:00",
+    "published_at": "2026-12-07T19:10:48.249584+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "IBRICA JUSIĆ",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
