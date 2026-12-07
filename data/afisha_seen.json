@@ -1174,5 +1174,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "5cb11c62164ca279c0c3a2a5bb5e1d74d1261831e44af5730df184bb9418fe5f": {
+    "url": "https://lozionica.rs/pojedinacni-dogadjaj/puskin-slucaji-2/",
+    "event_start": "2026-12-20T20:00:00+01:00",
+    "published_at": "2026-12-07T21:37:19.161131+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Puškin.Slučaji",
+    "city": "Белград",
+    "venue": "Ložionica, Ulica Ideja 2",
+    "is_free": false,
+    "reminder": false
   }
 }
