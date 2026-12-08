@@ -1198,5 +1198,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "039f10d76d2d01318bff94e829ca6a5a82398f19f494b845282f3f4f7c6f949f": {
+    "url": "https://mtsdvorana.rs/dogadjaj/nazareth",
+    "event_start": "2026-12-20T20:00:00+01:00",
+    "published_at": "2026-12-08T11:19:14.597255+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Nazareth",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
