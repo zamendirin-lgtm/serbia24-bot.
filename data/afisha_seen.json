@@ -1210,5 +1210,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "b7056b6117d4c4d6b72b82df2765535a5d01ca19f8cf89012653927784ef8cf7": {
+    "url": "https://novisad.travel/en/kalendar-dogadjaja/ice-forest-winter-festival",
+    "event_start": "2026-12-18T00:00:00+01:00",
+    "published_at": "2026-12-08T13:12:56.258360+01:00",
+    "topic": "festival",
+    "ai_editor": "groq",
+    "title": "Ice Forest Winter Festival",
+    "city": "Нови-Сад",
+    "venue": "",
+    "is_free": false,
+    "reminder": false
   }
 }
