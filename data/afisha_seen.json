@@ -1186,5 +1186,17 @@
     "venue": "Ložionica, Ulica Ideja 2",
     "is_free": false,
     "reminder": false
+  },
+  "338dfc77439911c9b940b0afc0d8fc0eca6952a02a2f4d8118441796a81e8420": {
+    "url": "https://savacentar.rs/dogadjaji/ruka-pravde/",
+    "event_start": "2027-03-02T00:00:00+01:00",
+    "published_at": "2026-12-08T08:22:21.970968+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Ruka pravde",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
