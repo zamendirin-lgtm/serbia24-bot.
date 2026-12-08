@@ -1,12 +1,12 @@
 {
-  "checked_at_utc": "2026-12-08T20:18:24.307482+00:00",
+  "checked_at_utc": "2026-12-08T20:34:31.309222+00:00",
   "event": "schedule",
   "tests": "skipped",
   "telegram_destination_configured": true,
   "editor_credentials_configured": true,
   "publisher_step": "success",
   "last_post_at_utc": "2026-12-08T12:12:56.258360+00:00",
-  "hours_since_last_post": 8.1,
+  "hours_since_last_post": 8.4,
   "source_counts": {
     "approved": {
       "count": 1,
@@ -33,7 +33,7 @@
       "status": "events"
     },
     "local_culture": {
-      "count": 6,
+      "count": 13,
       "status": "events"
     },
     "mts_dvorana": {
@@ -41,7 +41,7 @@
       "status": "events"
     }
   },
-  "candidate_count": 126,
+  "candidate_count": 133,
   "shortlist_count": 24,
   "editorial_outcome": "no_editorial_approval",
   "reason": "no_editorial_approval"
