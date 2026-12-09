@@ -1234,5 +1234,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "9a9e8ee1c203b3c3a582c17585ba122ac284393db3c0c4054981ffc52cae0206": {
+    "url": "https://mtsdvorana.rs/dogadjaj/alisa-u-zemlji-cuda",
+    "event_start": "2026-12-30T20:00:00+01:00",
+    "published_at": "2026-12-09T12:23:50.265064+01:00",
+    "topic": "other",
+    "ai_editor": "groq",
+    "title": "ALISA U ZEMLJI ČUDA",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
