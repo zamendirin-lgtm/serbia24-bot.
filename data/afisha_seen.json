@@ -1258,5 +1258,17 @@
     "venue": "mts dvorana",
     "is_free": false,
     "reminder": false
+  },
+  "159dee30f7be8a6ed42bb48b420cdedcb5a13b83551455ef2996e710beefbdda": {
+    "url": "https://savacentar.rs/dogadjaji/aleksandra-radovic-2/",
+    "event_start": "2027-04-09T00:00:00+02:00",
+    "published_at": "2026-12-09T19:27:32.354166+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Aleksandra Radović",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
