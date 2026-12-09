@@ -1246,5 +1246,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "9ac359371b06ecb665f546985e0d5f2bb343e9d10da37d427864abe474797a0c": {
+    "url": "https://www.runbgd.com/whats-on/chegi-bend-evolucija-ex-yu-muzike-2026-12-10",
+    "event_start": "2026-12-10T00:00:00+01:00",
+    "published_at": "2026-12-09T16:49:38.832364+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "CHEGI BEND - EVOLUCIJA EX YU MUZIKE",
+    "city": "Белград",
+    "venue": "mts dvorana",
+    "is_free": false,
+    "reminder": false
   }
 }
