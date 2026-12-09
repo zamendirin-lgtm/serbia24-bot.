@@ -1222,5 +1222,17 @@
     "venue": "",
     "is_free": false,
     "reminder": false
+  },
+  "847111b563c75e0ac6059b211f1f3e42e8c203c53b9dd6c90f3884bdebe7ae7d": {
+    "url": "https://savacentar.rs/dogadjaji/nikola-rokvic-2/",
+    "event_start": "2027-03-26T00:00:00+01:00",
+    "published_at": "2026-12-09T10:11:54.085019+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Nikola Rokvić",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
