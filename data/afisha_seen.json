@@ -1282,5 +1282,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "3c0c97bf410a7f58a536f2f334fdd08ce6d3289e60e8983e9c14aeb84d63ced5": {
+    "url": "https://mtsdvorana.rs/dogadjaj/ivan-bosiljcic-nase-vece-nova-sezona",
+    "event_start": "2026-12-29T20:00:00+01:00",
+    "published_at": "2026-12-10T10:20:26.076257+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Ivan Bosiljčić - Naše veče - NOVA SEZONA",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
