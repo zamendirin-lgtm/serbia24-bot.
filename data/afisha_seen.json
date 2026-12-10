@@ -1306,5 +1306,17 @@
     "venue": "",
     "is_free": true,
     "reminder": false
+  },
+  "716f55d2d0b6f5398f03d63a8eeb7a132a3cffaae12397849df0ad29f4b84dcc": {
+    "url": "https://savacentar.rs/dogadjaji/magla-bend-9/",
+    "event_start": "2026-12-10T00:00:00+01:00",
+    "published_at": "2026-12-10T16:55:43.370607+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Magla bend",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
