@@ -1294,5 +1294,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "fb267b30be4e0d450b75e810f79d6a74d8f08bffab30bd8fa80f81bc01924357": {
+    "url": "https://novisad.travel/en/kalendar-dogadjaja/fridays-at-tons-december-2",
+    "event_start": "2026-12-11T00:00:00+01:00",
+    "published_at": "2026-12-10T13:41:43.348821+01:00",
+    "topic": "other",
+    "ai_editor": "groq",
+    "title": "Fridays at TONS (December 2)",
+    "city": "Нови-Сад",
+    "venue": "",
+    "is_free": true,
+    "reminder": false
   }
 }
