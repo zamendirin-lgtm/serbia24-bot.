@@ -1,19 +1,19 @@
 {
-  "checked_at_utc": "2026-12-10T20:37:32.767247+00:00",
+  "checked_at_utc": "2026-12-11T09:04:43.871114+00:00",
   "event": "schedule",
   "tests": "skipped",
   "telegram_destination_configured": true,
   "editor_credentials_configured": true,
   "publisher_step": "success",
   "last_post_at_utc": "2026-12-10T15:55:43.370607+00:00",
-  "hours_since_last_post": 4.7,
+  "hours_since_last_post": 17.2,
   "source_counts": {
     "approved": {
       "count": 1,
       "status": "events"
     },
     "novi_sad_tourism": {
-      "count": 25,
+      "count": 26,
       "status": "events"
     },
     "run_bgd": {
@@ -29,7 +29,7 @@
       "status": "events"
     },
     "arena_and_snp": {
-      "count": 3,
+      "count": 2,
       "status": "events"
     },
     "local_culture": {
