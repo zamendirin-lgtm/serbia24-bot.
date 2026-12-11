@@ -1330,5 +1330,17 @@
     "venue": "Ložionica, Ulica Ideja 2",
     "is_free": false,
     "reminder": false
+  },
+  "68fd8814764d99f07a250fcf1783970172e6ae9f056e142174a9c1433e37f936": {
+    "url": "https://novisad.travel/en/kalendar-dogadjaja/spens-ova-zimska-bajka",
+    "event_start": "2026-12-14T00:00:00+01:00",
+    "published_at": "2026-12-11T17:11:43.902486+01:00",
+    "topic": "other",
+    "ai_editor": "groq",
+    "title": "SPENS-ova Zimska bajka",
+    "city": "Нови-Сад",
+    "venue": "",
+    "is_free": false,
+    "reminder": false
   }
 }
