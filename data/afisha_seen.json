@@ -1342,5 +1342,17 @@
     "venue": "",
     "is_free": false,
     "reminder": false
+  },
+  "d7eeace1b6c3f8d68c98c3bb7b2a015197f261e344acc63298f6e1b8945359f8": {
+    "url": "https://savacentar.rs/dogadjaji/legacy/",
+    "event_start": "2027-06-05T00:00:00+02:00",
+    "published_at": "2026-12-11T21:51:36.018487+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "LEGACY",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
