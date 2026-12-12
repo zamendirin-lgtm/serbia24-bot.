@@ -1,6 +1,6 @@
 {
-  "offset": 859917808,
-  "last_check_utc": "2026-12-12T04:04:39.897403+00:00",
+  "offset": 859917931,
+  "last_check_utc": "2026-12-12T19:31:26.000927+00:00",
   "total_replies": 22,
   "last_spontaneous_at": 1796997525,
   "announcement_message_id": 741503,
@@ -22,8 +22,8 @@
     741948
   ],
   "style": {
-    "seen": 209,
-    "short": 157,
+    "seen": 217,
+    "short": 165,
     "questions": 26,
     "emoji": 1,
     "slang": {},
