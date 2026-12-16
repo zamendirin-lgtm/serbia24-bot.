@@ -1354,5 +1354,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "e5831318765fe98789968cb978c01278a4bc4ce2d0996d88b5870c418bf8216f": {
+    "url": "https://savacentar.rs/dogadjaji/zeljko-samardzic/",
+    "event_start": "2027-01-29T00:00:00+01:00",
+    "published_at": "2026-12-16T18:03:15.065264+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Željko Samardžić",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
