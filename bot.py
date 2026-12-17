@@ -520,7 +520,7 @@ def major_infrastructure_milestone(article: Article) -> bool:
     title = normalized_title(article.title)
     expo = "expo 2027" in title or "ekspo 2027" in title
     project = expo or contains_anchor(title, (
-        "autoput", "most", "bolnic", "pruga", "zeleznic",
+        "autoput", "most", "bolnic", "pruga", "pruz", "zeleznic",
         "sajamsk kompleks", "sajamski kompleks", "aerodrom",
     ))
     action = contains_anchor(title, (
@@ -605,7 +605,7 @@ def news_interest_score(article: Article, now: datetime) -> int:
         score += 2
     if contains_anchor(title, PUBLIC_IMPORTANCE):
         score += 5
-    if contains_anchor(title, ("vazduh",)) and contains_anchor(title, ("zagadjen", "zagadjeno")):
+    if contains_anchor(title, ("vazduh",)) and contains_anchor(title, ("zagad",)):
         score += 8
     if (
         contains_anchor(title, LOW_VALUE_TOPICS)
