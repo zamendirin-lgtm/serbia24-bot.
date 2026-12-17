@@ -314,6 +314,7 @@ PUBLIC_IMPORTANCE = (
     "upozoren", "opasnost", "nestanak", "restrikc", "obustav",
     "zatvaranj", "otvaranj", "poplav", "pozar", "saobracajn nesrec",
     "radov", "nestasic", "hitn", "bezbednost", "kriz",
+    "poledic", "zabrana saobracaj", "zabrane za kamion",
 )
 # Important changes to the country's institutions must never rank below
 # ordinary lifestyle news merely because the headlines have no prices.
@@ -365,6 +366,26 @@ def public_safety_breaking_story(article: Article) -> bool:
     """Important loss-of-life/safety events should not score zero."""
     title = normalized_title(article.title)
     return contains_anchor(title, MAJOR_PUBLIC_EMERGENCIES)
+
+
+def major_disaster_response_story(article: Article) -> bool:
+    """Concrete response to emergencies, not speculative disaster commentary.
+
+    A formal request to activate EU civil protection, evacuation or recovery
+    after an explosion is public-safety news even without casualty language.
+    Ranking alone does not establish that the headline is true.
+    """
+    title = normalized_title(article.title)
+    if contains_anchor(title, ("mehanizm civiln zastit", "mehanizma civilne zastite")):
+        return contains_anchor(title, ("aktivir", "zahtev", "pomoc", "odobren"))
+    disaster = contains_anchor(title, (
+        "eksplozij", "katastrof", "poplav", "zemljotres", "evakuacij", "velik pozar",
+    ))
+    response = contains_anchor(title, (
+        "pomoc", "sanacij", "zbrinj", "obnov", "evaku", "povratak stanov",
+        "spasilac", "spasilack", "intervencij",
+    ))
+    return disaster and response
 
 
 def parliamentary_milestone_stage(title: str) -> str:
@@ -548,7 +569,7 @@ def news_interest_score(article: Article, now: datetime) -> int:
         score += 18
     elif major_incident_story(article):
         score += 20
-    elif public_safety_breaking_story(article):
+    elif public_safety_breaking_story(article) or major_disaster_response_story(article):
         score += 15
     category = benchmark_news_category(article)
     score += {
@@ -612,6 +633,7 @@ def news_fresh_enough(article: Article, now: datetime) -> bool:
         major_national_story(article)
         or major_incident_story(article)
         or public_safety_breaking_story(article)
+        or major_disaster_response_story(article)
         or benchmark_news_category(article) in {
             "major_infrastructure", "economic_proposal",
             "healthcare_opening", "major_festival",
