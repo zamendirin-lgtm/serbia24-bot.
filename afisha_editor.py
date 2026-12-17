@@ -309,7 +309,10 @@ def edit_event(event) -> EditedEvent | None:
         if fallback is None:
             record_editor_event("no_translation_fallback")
         return fallback
-    if groq:
+    if groq and EDITOR_COUNTS.get("groq_unavailable", 0) >= 2:
+        record_editor_event("groq_circuit_open")
+        print("Afisha: skipping repeatedly unavailable Groq service this run.")
+    elif groq:
         try:
             edited = _groq(event, groq)
             record_editor_event("groq_approved")
@@ -321,7 +324,10 @@ def edit_event(event) -> EditedEvent | None:
         except RuntimeError:
             record_editor_event("groq_unavailable")
             print("Primary AI editor unavailable; considering Gemini backup.")
-    if gemini:
+    if gemini and EDITOR_COUNTS.get("gemini_unavailable", 0) >= 2:
+        record_editor_event("gemini_circuit_open")
+        print("Afisha: skipping repeatedly unavailable Gemini service this run.")
+    elif gemini:
         try:
             edited = _gemini(event, gemini)
             record_editor_event("gemini_approved")
