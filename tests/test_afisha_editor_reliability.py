@@ -84,6 +84,20 @@ class EditorReliabilityTests(unittest.TestCase):
         self.assertEqual(data["gemini_unavailable"], 1)
         self.assertEqual(data["no_translation_fallback"], 1)
 
+    def test_circuit_breaker_avoids_repeated_api_timeout(self):
+        with patch.dict(os.environ, {
+            "GROQ_API_KEY": "dummy", "GEMINI_API_KEY": "dummy",
+            "AFISHA_EDITOR_FALLBACK": "1",
+        }, clear=True):
+            with patch("afisha_editor._groq", side_effect=RuntimeError("timeout")) as groq:
+                with patch("afisha_editor._gemini", side_effect=RuntimeError("timeout")) as gemini:
+                    with patch("afisha_editor._translation_only_fallback", return_value=None):
+                        for _ in range(5):
+                            self.assertIsNone(afisha_editor.edit_event(event("Koncert")))
+        self.assertEqual(groq.call_count, 2)
+        self.assertEqual(gemini.call_count, 2)
+        self.assertGreaterEqual(afisha_editor.editor_diagnostics()["groq_circuit_open"], 1)
+
     def test_category_detection_for_serbian_show_and_singer(self):
         self.assertEqual(event_topic(event(
             "Alisa u zemlji čuda", category="Predstave",
