@@ -1366,5 +1366,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "bd2b498e9d3ed469b5f7af3be8e1c23831c433da662c383f38872ca9257316cb": {
+    "url": "https://savacentar.rs/dogadjaji/krcko-orascic-2/",
+    "event_start": "2026-12-20T15:00:00+01:00",
+    "published_at": "2026-12-17T15:19:07.212681+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Krcko Oraščić",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": true
   }
 }
