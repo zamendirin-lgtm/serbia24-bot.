@@ -683,6 +683,17 @@ def event_topic(event: Event) -> str:
     """Classify concrete leisure genres, suitable for all ages and interests."""
     primary = (event.title + " " + event.category).casefold()
     context = event.description[:130].casefold()
+    # Some venue parsers label every stage performance 'Theatre', even for
+    # singers and bands. Correct only unmistakable music events; never turn
+    # an opera or ballet into a pop concert.
+    title_and_description = (event.title + " " + event.description[:450]).casefold()
+    if (event.category.casefold() in ("theatre", "predstave", "представе")
+            and not any(x in primary for x in ("balet", "ballet", "opera", "опера", "musical", "мюзикл"))
+            and any(x in title_and_description for x in (
+                "koncert", "concert", "pevač", "pevac", "pevačica",
+                "muzič", "muzic", "bend", "band", "певец", "певица", "концерт",
+            ))):
+        return "concert"
     groups = (
         ("family", ("deca", "decji", "dečji", "children", "kids", "family", "porodic",
                     "детск", "семей", "дошколь", "cirkus", "circus", "цирк",
@@ -693,13 +704,15 @@ def event_topic(event: Event) -> str:
                        "orchestra", "оркестр", "filharmon", "филармон",
                        "klasič", "klasicn", "классическ", "jazz", "džez",
                        "джаз", "опера", "opera")),
-        ("theatre", ("theatre", "theater", "pozoriš", "pozoris", "представлен",
-                     "театр", "balet", "ballet", "балет", "мюзикл", "musical")),
+        ("theatre", ("theatre", "theater", "pozoriš", "pozoris", "predstav",
+                     "представ", "представлен", "театр", "balet", "ballet",
+                     "балет", "мюзикл", "musical")),
         ("cinema", ("film", "bioskop", "cinema", "кино", "кинопоказ", "projekcij")),
         ("nightlife", ("dj set", "diskot", "žurka", "zurka", "журка",
                        "rave", "рейв", "techno", "техно", "ночной клуб")),
         ("festival", ("festival", "фестив", "manifestacij")),
-        ("fair", ("sajam", "fair", "market", "ярмарк", "базар", "gastronom")),
+        ("fair", ("sajam", "fair", "market", "ярмарк", "базар", "вашар",
+                  "vаšar", "vašar", "vasar", "gastronom")),
         ("exhibition", ("izložb", "izlozb", "izlozba", "exhibit", "gallery",
                         "выстав", "музе", "galerij")),
         ("workshop", ("radionic", "workshop", "мастер-класс", "творческ",
