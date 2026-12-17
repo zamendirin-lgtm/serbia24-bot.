@@ -44,11 +44,25 @@ def current_status(now: datetime | None = None) -> dict:
     last_post = max(dates) if dates else None
     age_hours = round((now - last_post).total_seconds() / 3600, 1) if last_post else None
     report = parse_json(REPORT)
+    previous = parse_json(DEST)
     source_counts = {}
     for name, meta in report.get("sources", {}).items():
         if isinstance(meta, dict):
             source_counts[name] = {"count": int(meta.get("count", 0)),
                                    "status": meta.get("status", "unknown")}
+    actual_collection = bool(report.get("sources")) or isinstance(report.get("candidate_count"), int)
+    # Night-time jobs should not erase the latest useful live-source diagnosis.
+    if actual_collection:
+        last_collection = {
+            "at": report.get("checked_at"),
+            "outcome": report.get("outcome"),
+            "candidate_count": report.get("candidate_count"),
+            "shortlist_count": report.get("shortlist_count"),
+            "sources": source_counts,
+            "editor_stats": report.get("editor_stats", {}),
+        }
+    else:
+        last_collection = previous.get("last_collection") or {}
     dest_ready = os.getenv("AFISHA_STATUS_DEST", "")
     publish_step = os.getenv("AFISHA_STATUS_PUBLISH", "")
     tests_step = os.getenv("AFISHA_STATUS_TESTS", "")
@@ -69,6 +83,9 @@ def current_status(now: datetime | None = None) -> dict:
         reason = "no_candidates"
     elif age_hours is not None and age_hours >= 24:
         reason = "no_recent_published_events"
+    elif report.get("outcome") in ("quiet_hours", "slot_already_used", "spacing",
+                                    "outside_slot", "daily_cap"):
+        reason = report["outcome"]
     else:
         reason = "ok_or_no_change"
     return {
@@ -84,6 +101,8 @@ def current_status(now: datetime | None = None) -> dict:
         "candidate_count": report.get("candidate_count"),
         "shortlist_count": report.get("shortlist_count"),
         "editorial_outcome": report.get("outcome"),
+        "editor_stats": report.get("editor_stats") or {},
+        "last_collection": last_collection,
         "reason": reason,
     }
 
@@ -106,6 +125,8 @@ def save_status(status: dict) -> None:
                 and current.get("publisher_step") == status["publisher_step"]
                 and current.get("last_post_at_utc") == status["last_post_at_utc"]
                 and current.get("candidate_count") == status["candidate_count"]
+                and current.get("editorial_outcome") == status["editorial_outcome"]
+                and current.get("editor_stats") == status["editor_stats"]
                 and current.get("editor_credentials_configured") == status["editor_credentials_configured"]
                 and current.get("telegram_destination_configured") == status["telegram_destination_configured"]):
             try:

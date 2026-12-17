@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 from bs4 import BeautifulSoup
-from afisha_editor import edit_event
+from afisha_editor import edit_event, editor_diagnostics
 from afisha_photos import find_licensed_photo
 from afisha_context import contextual_lines
 from afisha_cards import branded_poster
@@ -683,6 +683,17 @@ def event_topic(event: Event) -> str:
     """Classify concrete leisure genres, suitable for all ages and interests."""
     primary = (event.title + " " + event.category).casefold()
     context = event.description[:130].casefold()
+    # Some venue parsers label every stage performance 'Theatre', even for
+    # singers and bands. Correct only unmistakable music events; never turn
+    # an opera or ballet into a pop concert.
+    title_and_description = (event.title + " " + event.description[:450]).casefold()
+    if (event.category.casefold() in ("theatre", "predstave", "представе")
+            and not any(x in primary for x in ("balet", "ballet", "opera", "опера", "musical", "мюзикл"))
+            and any(x in title_and_description for x in (
+                "koncert", "concert", "pevač", "pevac", "pevačica",
+                "muzič", "muzic", "bend", "band", "певец", "певица", "концерт",
+            ))):
+        return "concert"
     groups = (
         ("family", ("deca", "decji", "dečji", "children", "kids", "family", "porodic",
                     "детск", "семей", "дошколь", "cirkus", "circus", "цирк",
@@ -693,13 +704,15 @@ def event_topic(event: Event) -> str:
                        "orchestra", "оркестр", "filharmon", "филармон",
                        "klasič", "klasicn", "классическ", "jazz", "džez",
                        "джаз", "опера", "opera")),
-        ("theatre", ("theatre", "theater", "pozoriš", "pozoris", "представлен",
-                     "театр", "balet", "ballet", "балет", "мюзикл", "musical")),
+        ("theatre", ("theatre", "theater", "pozoriš", "pozoris", "predstav",
+                     "представ", "представлен", "театр", "balet", "ballet",
+                     "балет", "мюзикл", "musical")),
         ("cinema", ("film", "bioskop", "cinema", "кино", "кинопоказ", "projekcij")),
         ("nightlife", ("dj set", "diskot", "žurka", "zurka", "журка",
                        "rave", "рейв", "techno", "техно", "ночной клуб")),
         ("festival", ("festival", "фестив", "manifestacij")),
-        ("fair", ("sajam", "fair", "market", "ярмарк", "базар", "gastronom")),
+        ("fair", ("sajam", "fair", "market", "ярмарк", "базар", "вашар",
+                  "vаšar", "vašar", "vasar", "gastronom")),
         ("exhibition", ("izložb", "izlozb", "izlozba", "exhibit", "gallery",
                         "выстав", "музе", "galerij")),
         ("workshop", ("radionic", "workshop", "мастер-класс", "творческ",
@@ -1240,36 +1253,58 @@ def publication_allowed(now: datetime, *, initial: bool = False, seen: dict | No
     )
 
 
+def record_early_afisha_status(now: datetime, outcome: str) -> None:
+    """Persist precise cause of a skipped run without pretending sources ran."""
+    try:
+        path = Path("reports/afisha_health.json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({
+            "checked_at": now.isoformat(), "outcome": outcome,
+            "candidate_count": None, "shortlist_count": None,
+            "sources": {}, "editor_stats": editor_diagnostics(),
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    except OSError:
+        print("Afisha early outcome could not be persisted.")
+    print("Afisha early outcome:", outcome)
+
+
 def main() -> int:
     now = datetime.now(TZ)
     initial = os.getenv("AFISHA_FIRST_POST_ONCE", "") == "1"
     seen = load_seen()
     if initial and seen:
         print("One-time first Afisha post has already been recorded. Skipping.")
+        record_early_afisha_status(now, "initial_post_already_sent")
         return 0
     if not publication_allowed(now, initial=initial, seen=seen):
         print("Afisha quiet hours 22:00–08:00 Europe/Belgrade. No publication.")
+        record_early_afisha_status(now, "quiet_hours")
         return 0
     token = os.getenv("AFISHA_BOT_TOKEN", "").strip()
     chat = os.getenv("AFISHA_CHAT_ID", "").strip()
     dry = os.getenv("AFISHA_DRY_RUN") == "1"
     if not dry and not (token and chat):
         print("AFISHA_BOT_TOKEN or AFISHA_CHAT_ID not set; no publication.")
+        record_early_afisha_status(now, "missing_telegram_credentials")
         return 0
     session = requests.Session()
     session.headers.update({"User-Agent": UA, "Accept-Language": "en-US,en;q=0.8"})
     daily_count = len(posted_today(seen, now))
     if daily_count >= MAX_DAILY_POSTS:
         print(f"Daily Afisha cap reached: {daily_count}/{MAX_DAILY_POSTS}.")
+        record_early_afisha_status(now, "daily_cap")
         return 0
     if posting_slot(now) is None:
         print("Afisha is outside the six scheduled publication slots.")
+        record_early_afisha_status(now, "outside_slot")
         return 0
     if slot_already_used(seen, now):
         print("Afisha already published in this slot; no second post.")
+        record_early_afisha_status(now, "slot_already_used")
         return 0
     if not post_spacing_ok(seen, now):
         print("Afisha last post was less than 90 minutes ago; skipping this check.")
+        record_early_afisha_status(now, "spacing")
         return 0
     from belgrade_events import collect_belgrade_events
     from subotica_events import collect_subotica_events
@@ -1320,6 +1355,7 @@ def main() -> int:
         try:
             status = dict(report)
             status["outcome"] = outcome
+            status["editor_stats"] = editor_diagnostics()
             Path("reports").mkdir(exist_ok=True)
             Path("reports/afisha_health.json").write_text(
                 json.dumps(status, ensure_ascii=False, indent=2) + "\n",
