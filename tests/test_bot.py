@@ -18,7 +18,7 @@ from bot import (
     translate_article, complete_sentences_for_budget,
     image_dhash, photo_url_key, is_repeated_photo,
     news_interest_score, rank_news, price_figure, is_price_story, MIN_INTEREST_SCORE,
-    major_national_story, public_safety_breaking_story,
+    major_national_story, public_safety_breaking_story, major_disaster_response_story,
     major_incident_story, material_economic_proposal,
     significant_medical_opening, major_cultural_announcement,
     major_infrastructure_milestone, benchmark_news_category,
@@ -29,6 +29,38 @@ from bot import (
 class NewsBotTests(unittest.TestCase):
     def test_cyrillic_transliteration(self):
         self.assertEqual(normalized_title("Београд"), "beograd")
+
+    def test_disaster_relief_not_dismissed_as_low_value(self):
+        now = datetime(2026, 12, 15, 13, 0, tzinfo=timezone.utc)
+        headlines = (
+            "EU dobila zvaničan zahtev Srbije za aktiviranje Mehanizma civilne zaštite",
+            "TREĆI DAN ŽALOSTI U SRBIJI: EU šalje pomoć za sanaciju posledica eksplozije u Bariču",
+            "Kakvu pomoć Srbija može da očekuje od EU nakon katastrofe u Bariču",
+        )
+        for i, headline in enumerate(headlines):
+            item = Article("RTS", headline, f"https://rts.rs/news/relief-{i}", "",
+                           now.timestamp() - 9 * 3600)
+            with self.subTest(headline=headline):
+                self.assertTrue(relevant(item))
+                self.assertTrue(major_disaster_response_story(item))
+                self.assertGreaterEqual(news_interest_score(item, now), 13)
+                # Important response developments survive a missed 8-hour run.
+                self.assertTrue(news_fresh_enough(item, now))
+
+    def test_disaster_commentary_without_response_not_overpromoted(self):
+        now = datetime(2026, 12, 15, 13, 0, tzinfo=timezone.utc)
+        item = Article("N1",
+                       "Zašto bi posledice eksplozije u Srbiji mogle biti globalne?",
+                       "https://n1info.rs/news/opinion", "", now.timestamp())
+        self.assertFalse(major_disaster_response_story(item))
+
+    def test_icy_road_disruptions_are_practical_news(self):
+        now = datetime(2026, 12, 15, 13, 0, tzinfo=timezone.utc)
+        item = Article("RTS",
+            "Vozači, oprez: Sneg, poledica i magla otežavaju saobraćaj, zabrane za kamione",
+            "https://rts.rs/news/road", "Putevi Srbije upozoravaju vozače.",
+            now.timestamp() - 900)
+        self.assertGreaterEqual(news_interest_score(item, now), MIN_INTEREST_SCORE)
 
     def test_remove_tracking_parameters(self):
         self.assertEqual(

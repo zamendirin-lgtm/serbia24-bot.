@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: '7,22,37,52 6-21 * * *' # every 15 min UTC; bot enforces 08:00-22:00 Belgrade DST-safe
   workflow_dispatch:
+  # GitHub occasionally drops scheduled runs. Reuse completed, independent
+  # Serbia24 onboarding schedules as additional opportunities to publish.
+  # Publication still enforces quiet hours, 90-min spacing and 10/day.
+  workflow_run:
+    workflows:
+      - 'Serbia24 news bot welcome'
+      - 'Serbia24 bots — private /start channel welcome'
+    types: [completed]
+    branches: [main]
   push:
     paths:
       - '.github/workflows/news.yml' # verify 10/day and 90-minute posting interval without publishing during night hours
@@ -17,6 +26,9 @@ concurrency:
 
 jobs:
   publish:
+    # Only the successful scheduled welcome checks may act as backup triggers.
+    # A push-triggered welcome or a failed welcome must not publish news.
+    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'schedule') }}
     runs-on: ubuntu-latest
     timeout-minutes: 9
     steps:
