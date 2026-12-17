@@ -18,7 +18,7 @@ from bot import (
     translate_article, complete_sentences_for_budget,
     image_dhash, photo_url_key, is_repeated_photo,
     news_interest_score, rank_news, price_figure, is_price_story, MIN_INTEREST_SCORE,
-    major_national_story, public_safety_breaking_story, major_disaster_response_story,
+    major_national_story, public_safety_breaking_story, major_disaster_response_story, critical_local_alert,
     major_incident_story, material_economic_proposal,
     significant_medical_opening, major_cultural_announcement,
     major_infrastructure_milestone, benchmark_news_category,
@@ -53,6 +53,37 @@ class NewsBotTests(unittest.TestCase):
                        "Zašto bi posledice eksplozije u Srbiji mogle biti globalne?",
                        "https://n1info.rs/news/opinion", "", now.timestamp())
         self.assertFalse(major_disaster_response_story(item))
+
+    def test_public_warning_water_in_obrenovac_is_urgent(self):
+        now = datetime(2026, 12, 17, 11, 0, tzinfo=timezone.utc)
+        story = Article(
+            "RTS", "Opština Obrenovac: Voda i dalje nije za piće",
+            "https://rts.rs/test/water", "", now.timestamp() - 9 * 3600
+        )
+        self.assertTrue(critical_local_alert(story))
+        self.assertGreaterEqual(news_interest_score(story, now), 13)
+        self.assertTrue(news_fresh_enough(story, now))
+        nonurgent = Article("RTS", "U Obrenovcu voda je ispravna za piće",
+                            "https://rts.rs/test/water-ok", "", now.timestamp())
+        self.assertFalse(critical_local_alert(nonurgent))
+
+    def test_significant_rail_and_expo_safety_developments(self):
+        now = datetime(2026, 12, 17, 11, 0, tzinfo=timezone.utc)
+        for i, headline in enumerate((
+            "Softverska greška na neodređeno odložila početak saobraćaja na pruzi Beograd - Budimpešta",
+            "Građevinska direkcija sprovela ispitivanja: Krovne konstrukcije na halama EKSPO 2027 stabilne",
+        )):
+            with self.subTest(headline=headline):
+                story = Article("RTS", headline, f"https://rts.rs/test/infrastructure-{i}",
+                                "", now.timestamp() - 600)
+                self.assertTrue(major_infrastructure_milestone(story))
+                self.assertGreaterEqual(news_interest_score(story, now), 13)
+
+    def test_confirmed_air_pollution_notice_is_not_filler(self):
+        now = datetime(2026, 12, 17, 11, 0, tzinfo=timezone.utc)
+        story = Article("RTS", "Beoeko: Vazduh u Beogradu danas zagađen",
+                        "https://rts.rs/test/air", "", now.timestamp() - 600)
+        self.assertGreaterEqual(news_interest_score(story, now), 8)
 
     def test_icy_road_disruptions_are_practical_news(self):
         now = datetime(2026, 12, 15, 13, 0, tzinfo=timezone.utc)
