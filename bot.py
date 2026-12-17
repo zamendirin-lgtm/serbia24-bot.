@@ -388,6 +388,20 @@ def major_disaster_response_story(article: Article) -> bool:
     return disaster and response
 
 
+def critical_local_alert(article: Article) -> bool:
+    """Concrete public-health and utility safety advisories, not vague claims."""
+    title = normalized_title(article.title)
+    water = (
+        contains_anchor(title, ("voda", "vodosnabdevanj"))
+        and (
+            "nije za pice" in title
+            or "neispravna za pice" in title
+            or "zabrana koriscenja vode" in title
+        )
+    )
+    return water
+
+
 def parliamentary_milestone_stage(title: str) -> str:
     """Different verified milestones are distinct news, not copy-paste posts."""
     t = normalized_title(title)
@@ -512,7 +526,7 @@ def major_infrastructure_milestone(article: Article) -> bool:
     action = contains_anchor(title, (
         "izgrad", "gradnj", "radov", "rok", "predaj", "otvar",
         "zavrs", "kasni", "kasnjen", "pocinj", "spremn",
-        "planira", "najav",
+        "planira", "najav", "odloz", "ispitivanj", "stabilnost",
     ))
     return project and action
 
@@ -569,7 +583,9 @@ def news_interest_score(article: Article, now: datetime) -> int:
         score += 18
     elif major_incident_story(article):
         score += 20
-    elif public_safety_breaking_story(article) or major_disaster_response_story(article):
+    elif (public_safety_breaking_story(article)
+          or major_disaster_response_story(article)
+          or critical_local_alert(article)):
         score += 15
     category = benchmark_news_category(article)
     score += {
@@ -589,6 +605,8 @@ def news_interest_score(article: Article, now: datetime) -> int:
         score += 2
     if contains_anchor(title, PUBLIC_IMPORTANCE):
         score += 5
+    if contains_anchor(title, ("vazduh",)) and contains_anchor(title, ("zagadjen", "zagadjeno")):
+        score += 8
     if (
         contains_anchor(title, LOW_VALUE_TOPICS)
         and not price_story
@@ -634,6 +652,7 @@ def news_fresh_enough(article: Article, now: datetime) -> bool:
         or major_incident_story(article)
         or public_safety_breaking_story(article)
         or major_disaster_response_story(article)
+        or critical_local_alert(article)
         or benchmark_news_category(article) in {
             "major_infrastructure", "economic_proposal",
             "healthcare_opening", "major_festival",
