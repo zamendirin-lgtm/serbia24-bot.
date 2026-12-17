@@ -1378,5 +1378,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": true
+  },
+  "4e71fe68c3e495c3c3d525a6e5beae4573842531efbbd223f0b4bf05ff722543": {
+    "url": "https://mtsdvorana.rs/dogadjaj/crnogorska-svadba",
+    "event_start": "2027-03-26T20:00:00+01:00",
+    "published_at": "2026-12-17T20:20:17.932190+01:00",
+    "topic": "theatre",
+    "ai_editor": "translation-only",
+    "title": "CRNOGORSKA SVADBA",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
