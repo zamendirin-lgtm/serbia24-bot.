@@ -1390,5 +1390,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "7e9b3786c246b5963681ae525f5919c2052c3d59fa90aee69afea2319891234c": {
+    "url": "https://savacentar.rs/dogadjaji/zeljko-samardzic-2/",
+    "event_start": "2027-01-30T00:00:00+01:00",
+    "published_at": "2026-12-18T14:49:14.936781+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Željko Samardžić",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
