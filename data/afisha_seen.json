@@ -1402,5 +1402,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "1cfd02869bcb4df5544d762bada6d90a16798603318fb4841976cde43efefbe6": {
+    "url": "https://novisad.travel/en/kalendar-dogadjaja/spens-ova-zimska-bajka",
+    "event_start": "2026-12-21T00:00:00+01:00",
+    "published_at": "2026-12-18T19:51:56.284979+01:00",
+    "topic": "other",
+    "ai_editor": "groq",
+    "title": "SPENS-ova Zimska bajka",
+    "city": "Нови-Сад",
+    "venue": "",
+    "is_free": false,
+    "reminder": false
   }
 }
