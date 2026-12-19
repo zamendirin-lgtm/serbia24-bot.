@@ -1414,5 +1414,17 @@
     "venue": "",
     "is_free": false,
     "reminder": false
+  },
+  "df0713615c7a3c5095cc61a54159e15385e87b82ff80c1a9531cead7c2d7a3d0": {
+    "url": "https://savacentar.rs/dogadjaji/tijana-bogicevic/",
+    "event_start": "2027-02-05T00:00:00+01:00",
+    "published_at": "2026-12-19T14:13:16.182232+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Tijana Bogićević",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
