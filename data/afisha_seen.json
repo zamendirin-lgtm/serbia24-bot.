@@ -1426,5 +1426,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "74287085d862c6bc50691f213c8b38b530b753c32de77117ae0f572017b2de1f": {
+    "url": "https://mtsdvorana.rs/dogadjaj/bajka-nad-bajkama",
+    "event_start": "2027-02-07T12:00:00+01:00",
+    "published_at": "2026-12-19T19:22:33.336225+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "BAJKA NAD BAJKAMA",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 6",
+    "is_free": false,
+    "reminder": false
   }
 }
