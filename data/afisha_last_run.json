@@ -1,21 +1,57 @@
 {
-  "checked_at_utc": "2026-12-20T13:47:42.942188+00:00",
+  "checked_at_utc": "2026-12-20T18:22:26.067990+00:00",
   "event": "schedule",
   "tests": "skipped",
   "telegram_destination_configured": true,
   "editor_credentials_configured": true,
   "publisher_step": "success",
-  "last_post_at_utc": "2026-12-20T13:16:02.159029+00:00",
-  "hours_since_last_post": 0.5,
-  "source_counts": {},
-  "candidate_count": null,
-  "shortlist_count": null,
-  "editorial_outcome": "slot_already_used",
-  "editor_stats": {},
+  "last_post_at_utc": "2026-12-20T18:20:24.423551+00:00",
+  "hours_since_last_post": 0.0,
+  "source_counts": {
+    "approved": {
+      "count": 1,
+      "status": "events"
+    },
+    "novi_sad_tourism": {
+      "count": 20,
+      "status": "events"
+    },
+    "run_bgd": {
+      "count": 6,
+      "status": "events"
+    },
+    "subotica": {
+      "count": 0,
+      "status": "empty"
+    },
+    "sava_centar": {
+      "count": 39,
+      "status": "events"
+    },
+    "arena_and_snp": {
+      "count": 1,
+      "status": "events"
+    },
+    "local_culture": {
+      "count": 3,
+      "status": "events"
+    },
+    "mts_dvorana": {
+      "count": 41,
+      "status": "events"
+    }
+  },
+  "candidate_count": 111,
+  "shortlist_count": 24,
+  "editorial_outcome": "published",
+  "editor_stats": {
+    "groq_editorial_rejected": 4,
+    "groq_approved": 1
+  },
   "last_collection": {
-    "at": "2026-12-20T14:16:02.159029+01:00",
+    "at": "2026-12-20T19:20:24.423551+01:00",
     "outcome": "published",
-    "candidate_count": 117,
+    "candidate_count": 111,
     "shortlist_count": 24,
     "sources": {
       "approved": {
@@ -31,8 +67,8 @@
         "status": "events"
       },
       "subotica": {
-        "count": 2,
-        "status": "events"
+        "count": 0,
+        "status": "empty"
       },
       "sava_centar": {
         "count": 39,
@@ -43,17 +79,18 @@
         "status": "events"
       },
       "local_culture": {
-        "count": 6,
+        "count": 3,
         "status": "events"
       },
       "mts_dvorana": {
-        "count": 42,
+        "count": 41,
         "status": "events"
       }
     },
     "editor_stats": {
+      "groq_editorial_rejected": 4,
       "groq_approved": 1
     }
   },
-  "reason": "slot_already_used"
+  "reason": "ok_or_no_change"
 }
