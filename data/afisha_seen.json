@@ -1438,5 +1438,17 @@
     "venue": "MTS Dvorana, Sala 6",
     "is_free": false,
     "reminder": false
+  },
+  "e422a11a9cf40313436498eebd37d7caa4375e3dd6a45ce90ae411b298b41c44": {
+    "url": "https://savacentar.rs/dogadjaji/100-violina/",
+    "event_start": "2027-02-02T00:00:00+01:00",
+    "published_at": "2026-12-20T14:16:02.159029+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "100 violina",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
