@@ -1450,5 +1450,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "b3a252da495960f0ed8c278dcd05248d7a0b7a5893d3e52b72481e1021121346": {
+    "url": "https://mtsdvorana.rs/dogadjaj/marko-milosevic-sta-je-meni-moj-bog-dao",
+    "event_start": "2027-01-22T20:00:00+01:00",
+    "published_at": "2026-12-20T19:20:24.423551+01:00",
+    "topic": "other",
+    "ai_editor": "groq",
+    "title": "MARKO MILOŠEVIĆ - Šta je meni moj Bog dao",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
