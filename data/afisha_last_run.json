@@ -1,16 +1,16 @@
 {
-  "checked_at_utc": "2026-12-21T17:13:50.190501+00:00",
+  "checked_at_utc": "2026-12-21T23:33:49.677969+00:00",
   "event": "schedule",
   "tests": "skipped",
   "telegram_destination_configured": true,
   "editor_credentials_configured": true,
   "publisher_step": "success",
   "last_post_at_utc": "2026-12-21T16:50:39.066542+00:00",
-  "hours_since_last_post": 0.4,
+  "hours_since_last_post": 6.7,
   "source_counts": {},
   "candidate_count": null,
   "shortlist_count": null,
-  "editorial_outcome": "spacing",
+  "editorial_outcome": "quiet_hours",
   "editor_stats": {},
   "last_collection": {
     "at": "2026-12-21T17:50:39.066542+01:00",
@@ -56,5 +56,5 @@
       "groq_approved": 1
     }
   },
-  "reason": "spacing"
+  "reason": "quiet_hours"
 }
