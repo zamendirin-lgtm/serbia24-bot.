@@ -1462,5 +1462,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "c8e03d477d3e5baa9ce358690aab20f7cb3fb2dd4a05ed21c7a00c7aeafedd02": {
+    "url": "https://savacentar.rs/dogadjaji/the-night-of-musicals/",
+    "event_start": "2027-04-20T00:00:00+02:00",
+    "published_at": "2026-12-21T17:50:39.066542+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "The Night of Musicals",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
