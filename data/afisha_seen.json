@@ -1474,5 +1474,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "374f3b3ee5b0d90f1bfab4a63b274572187546483b2b0f5f7b839f125a997f3a": {
+    "url": "https://mtsdvorana.rs/dogadjaj/enis-beslagic-da-sam-ja-neko",
+    "event_start": "2027-02-26T20:00:00+01:00",
+    "published_at": "2026-12-22T15:58:17.209396+01:00",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Enis Bešlagić - Da sam ja neko",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
