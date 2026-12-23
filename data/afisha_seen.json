@@ -1486,5 +1486,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "c0f0eea381d8e6d33088975d3b7ff3f551351391ec39688abdd8266de3937ce8": {
+    "url": "https://savacentar.rs/dogadjaji/boban-rajovic/",
+    "event_start": "2027-02-11T00:00:00+01:00",
+    "published_at": "2026-12-23T15:51:58.365964+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Boban Rajović",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
