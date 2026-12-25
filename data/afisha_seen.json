@@ -1510,5 +1510,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": true
+  },
+  "07e2fd30752d31e93af39635c018b3692137d9c4112832ac7662daa506b62aab": {
+    "url": "https://savacentar.rs/dogadjaji/rade-serbedzija/",
+    "event_start": "2027-02-26T00:00:00+01:00",
+    "published_at": "2026-12-25T15:45:14.430011+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Rade Šerbedžija",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
