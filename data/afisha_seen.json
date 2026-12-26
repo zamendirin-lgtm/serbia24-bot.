@@ -1534,5 +1534,17 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": true
+  },
+  "681e4ef1627becc59bcfeded823c8e777f2e89e274ac24fdd909fa09aba4d145": {
+    "url": "https://savacentar.rs/dogadjaji/humanitarni-koncert-u-cast-sabana-saulica-verujem-u-ljubav/",
+    "event_start": "2027-02-17T00:00:00+01:00",
+    "published_at": "2026-12-26T15:08:40.659396+01:00",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Humanitarni koncert u čast Šabana Šaulića: Verujem u ljubav",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
