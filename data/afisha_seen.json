@@ -1546,5 +1546,17 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "16d012e10dea1e57dd8dfdbd24bf1bf928ddc4ef0fe8955ddcfc67d809880e52": {
+    "url": "https://novisad.travel/en/kalendar-dogadjaja/balkanofilmofilija-paris-berlin-washington-novi-sad",
+    "event_start": "2026-12-29T00:00:00+01:00",
+    "published_at": "2026-12-26T19:50:45.458468+01:00",
+    "topic": "cinema",
+    "ai_editor": "groq",
+    "title": "Balkanofilmofilija Paris – Berlin – Washington – Novi Sad",
+    "city": "Нови-Сад",
+    "venue": "",
+    "is_free": true,
+    "reminder": false
   }
 }
