@@ -1558,5 +1558,17 @@
     "venue": "",
     "is_free": true,
     "reminder": false
+  },
+  "daef9879a0ccb4e4e6eaa1b56b1c17bdada7959f7917d35cceca8545684f0893": {
+    "url": "https://mtsdvorana.rs/dogadjaj/dylan-moran-looking-for-trouble",
+    "event_start": "2027-03-07T20:00:00+01:00",
+    "published_at": "2026-12-27T15:30:11.418653+01:00",
+    "topic": "other",
+    "ai_editor": "translation-only",
+    "title": "Dylan Moran - LOOKING FOR TROUBLE",
+    "city": "Белград",
+    "venue": "MTS Dvorana, Sala 1",
+    "is_free": false,
+    "reminder": false
   }
 }
