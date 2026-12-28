@@ -28,7 +28,7 @@ import requests
 from bs4 import BeautifulSoup
 from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
 from unidecode import unidecode
-from editorial import edit_news
+from editorial import edit_news, _EditorUnavailable
 
 LOG = logging.getLogger("serbia24")
 STATE_FILE = Path(__file__).parent / "data" / "seen.json"
@@ -1927,7 +1927,7 @@ def save_state(state: dict) -> None:
     temp.replace(STATE_FILE)
 
 
-def run() -> None:
+def run() -> str | None:
     now = datetime.now(timezone.utc)
     state = load_state()
     prune_state(state, now)
@@ -1983,6 +1983,7 @@ def run() -> None:
     )
     translator = FreeTranslator()
     sent = 0
+    failure = None
     for article in candidates:
         if sent >= remaining:
             break
@@ -2046,6 +2047,8 @@ def run() -> None:
                     state["seen"][pending] = datetime.now(timezone.utc).timestamp()
                     save_state(state)
                     LOG.warning("Telegram не подтвердил отправку. Повтор заблокирован для %s.", article_id(article))
+                    # Keep the workflow's history step enabled for an uncertain POST.
+                    print("::warning::Нет подтверждения Telegram. Сохраняем блокировку повтора.")
                     break
                 except (DeliveryRejected, PublicationWindowClosed) as exc:
                     state["seen"].pop(pending, None)
@@ -2054,6 +2057,7 @@ def run() -> None:
                         LOG.info("Время публикации истекло. Отправка остановлена.")
                     else:
                         LOG.warning("Telegram явно отклонил отправку. Новость остаётся доступна для следующего запуска.")
+                        failure = "telegram_rejected"
                     break
                 state["seen"].pop(pending, None)
             sent += 1
@@ -2081,17 +2085,30 @@ def run() -> None:
                 save_state(state)
             LOG.info("Публикация %s/%s: %s (%s)", sent, remaining, article.title[:60], article.source)
             time.sleep(2)
+        except _EditorUnavailable:
+            # The editor already tried its permitted backups. A low grade or
+            # an unsuitable story is a normal skip, not a transport outage.
+            failure = "editor_unavailable"
+            LOG.warning("Нет ответа редактора после переключения на резерв.")
+            break
         except Exception as exc:
             LOG.warning("Остановлена обработка новости %s (%s)", article_id(article), type(exc).__name__)
             if attempted:
+                print("::warning::Неподтверждённая отправка. Проверьте канал до повторного выпуска.")
                 break
     LOG.info("Всего новых публикаций: %s", sent)
+    if not dry_run and not sent and (failure or not all_articles):
+        return failure or "feeds_empty"
+    return None
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     try:
-        run()
+        problem = run()
+        if problem:
+            print(f"::error::Выпуск новостей не состоялся ({problem}). Проверьте журнал источников и редактора.")
+            sys.exit(1)
     except Exception:
         LOG.exception("Ошибка выполнения")
         sys.exit(1)

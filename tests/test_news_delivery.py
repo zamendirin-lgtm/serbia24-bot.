@@ -132,10 +132,20 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(result["photos"], {})
         self.assertFalse(bot.interval_allows_publication(result, self.start + timedelta(minutes=91)))
 
+    def test_outage_is_distinct_from_a_normal_editorial_skip(self):
+        self.translate.side_effect = bot._EditorUnavailable("unavailable")
+        self.assertEqual(bot.run(), "editor_unavailable")
+        self.post.assert_not_called()
+        self.translate.side_effect = ValueError("insufficient facts")
+        self.assertIsNone(bot.run())
+        self.post.assert_not_called()
+        self.news.return_value = []
+        self.assertEqual(bot.run(), "feeds_empty")
+
     def test_retry_allowed_after_definitive_rejection_only(self):
         self.post.side_effect = [reply(429, {"ok": False, "error_code": 429, "description": self.token}), accepted()]
         with self.assertLogs(bot.LOG, level="WARNING") as logs:
-            bot.run()
+            self.assertEqual(bot.run(), "telegram_rejected")
         self.assertNotIn(self.token, str(logs.output))
         self.assertEqual(self.post.call_count, 1)
         self.fallback.assert_not_called()

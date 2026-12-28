@@ -23,6 +23,18 @@ na svetu, simbol zimske čarolije i porodičnih tradicija. Balet izvode umetnici
 
 
 class SavaCentarTests(unittest.TestCase):
+    def test_both_verified_shows_keep_explicit_changes(self):
+        now = datetime(2026, 12, 28, tzinfo=NOW.tzinfo)
+        for day, suffix, ticket in [(29, "", "26455"), (30, "-2", "28753")]:
+            source = f"https://savacentar.rs/dogadjaji/zeljko-samardzic{suffix}/"
+            date = f"{day}.01.2027."
+            page = (HTML.replace("Krcko Oraščić", "Željko Samardžić")
+                    .replace("20.12.2026. 20:00", date)
+                    .replace("the_nutcracker_27347", f"zeljko_samardzic_{ticket}"))
+            self.assertEqual(parse_detail(page, source, now).start.hour, 20)
+            self.assertEqual(parse_detail(page.replace(date, date + " 19:00"), source, now).start.hour, 19)
+            self.assertEqual(parse_detail(page.replace(ticket, "11111"), source, now).start.hour, 0)
+
     def test_exact_verified_nutcracker_event(self):
         item = parse_detail(HTML, SRC, NOW)
         self.assertIsNotNone(item)
