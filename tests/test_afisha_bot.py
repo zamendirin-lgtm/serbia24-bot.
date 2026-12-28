@@ -29,6 +29,22 @@ PAGE = r"""
 """
 
 class AfishaTests(unittest.TestCase):
+    def test_event_end_and_same_day_caption(self):
+        e = Event(URL, "Концерт", "Нови-Сад", "Сцена",
+                  NOW.replace(hour=10), NOW.replace(hour=13, minute=15))
+        self.assertIn("13.11.2026 в 10:00–13:15", format_event(e))
+        self.assertTrue(event_in_window(e, NOW))
+        self.assertFalse(event_in_window(e, e.end))
+        self.assertFalse(event_in_window(e, NOW.replace(hour=14)))
+
+    def test_dates_without_times_do_not_invent_midnight(self):
+        e = Event(URL, "Выставка", "Нови-Сад", "Сцена",
+                  NOW.replace(hour=0), NOW.replace(day=14, hour=0))
+        card = format_event(e)
+        self.assertIn("13.11.2026–14.11.2026", card)
+        self.assertNotIn("00:00", card)
+        self.assertTrue(event_in_window(e, NOW.replace(day=14)))
+
     def test_jsonld_event_price_city_and_dates(self):
         e = parse_jsonld_events(PAGE, URL)
         self.assertEqual(len(e), 1)
@@ -73,7 +89,7 @@ class AfishaTests(unittest.TestCase):
         self.assertIn("Выставка ювелирных изделий", card)
         self.assertIn("не указана", card)
         self.assertIn("<b>Цена:</b> не указана", card)
-        self.assertIn("14.11.2026–15.11.2026", card)
+        self.assertIn("14.11.2026 в 10:00–15.11.2026 в 18:00", card)
         self.assertIn("Нови-Сад", card)
         self.assertIn("<b>Город:</b> Нови-Сад", card)
         self.assertIn("<b>Место проведения:</b> Novosadski sajam", card)
