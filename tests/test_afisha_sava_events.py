@@ -2,9 +2,11 @@
 import unittest
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
-from sava_events import event_links, parse_detail, collect_sava_events
+import requests
+
+from sava_events import TICKET_VENUE, _fetch_listings, ticket_listings, event_links, parse_detail, collect_sava_events
 from afisha_bot import event_in_window, interest_score, select, event_topic
 
 NOW = datetime(2026, 11, 16, tzinfo=ZoneInfo("Europe/Belgrade"))
@@ -23,6 +25,90 @@ na svetu, simbol zimske čarolije i porodičnih tradicija. Balet izvode umetnici
 
 
 class SavaCentarTests(unittest.TestCase):
+    def test_live_tickets_are_matched_by_direct_path_venue_and_date(self):
+        now = datetime(2026, 12, 28, tzinfo=NOW.tzinfo)
+        source = "https://savacentar.rs/dogadjaji/rade-serbedzija/"
+        ticket = "rade_serbedzija_30221"
+        page = (HTML.replace("Krcko Oraščić", "Rade Šerbedžija")
+                .replace("20.12.2026. 20:00", "26.02.2027.")
+                .replace("the_nutcracker_27347", ticket))
+        row = ('<a href="/event/rade_serbedzija_30221"><b>26 February 2027</b> '
+               '20:30 Rade Šerbedžija Sava Centar Ulaznice od 2.600,00 RSD keyboard_arrow_right</a>')
+        item = parse_detail(page, source, now, ticket_listings(row))
+        self.assertEqual(item.start.strftime("%H:%M"), "20:30")
+        self.assertEqual(item.price, "от 2 600 дин.")
+        for wrong in (
+            row.replace("26 February", "25 February"), row.replace("30221", "30222"),
+            row.replace("Sava Centar", "Druga dvorana"),
+            row.replace("Sava Centar", "Sava Centar - predvorje Plave dvorane"),
+            row.replace("/event/", "https://tickets.rs.example.com/event/"),
+            row.replace("/event/", "/tour/"), f'<div hidden>{row}</div>',
+            row + row.replace("20:30", "20:45"), row + row.replace("2.600", "2.900"),
+        ):
+            with self.subTest(wrong=wrong):
+                item = parse_detail(page, source, now, ticket_listings(wrong))
+                self.assertEqual(item.start.hour, 0)
+                self.assertEqual(item.price, "не указана")
+        changed = parse_detail(page.replace("26.02.2027.", "26.02.2027. 19:00"),
+                               source, now, ticket_listings(row))
+        self.assertEqual(changed.start.hour, 19)
+        self.assertEqual(changed.price, "не указана")
+
+    def test_title_first_listings_and_serbian_dates(self):
+        markup = """
+        <a href="https://tickets.rs/event/the_night_of_musicals_30242">The Night of Musicals
+        20 April 2027 20:00&nbsp; Sava Centar - Plava dvorana&nbsp; od&nbsp; 4.100,00</a>
+        <a href="/event/humanitarni_koncert_u_cast_sabana_saulica_30458">17. februar 2027.
+        20:00 Koncert Sava Centar - Plava dvorana Ulaznice od 2.500,00 RSD</a>
+        """
+        self.assertEqual(sorted((t.date().isoformat(), p) for t, p in ticket_listings(markup).values()),
+                         [("2027-02-17", 2500), ("2027-04-20", 4100)])
+
+    def test_never_take_cart_totals_or_another_shows_price(self):
+        for text in ("Total price: 0,00 RSD", "Total price: 5.000,00 RSD",
+                     "od 40 EUR", "od 0,00 RSD", "od 400,25 RSD", ""):
+            markup = (f'<a href="/event/example_25">19 January 2027 20:00 Show Sava Centar {text}</a>'
+                      '<span>Ulaznice od 1.000,00 RSD</span>')
+            self.assertFalse(any(price for _, price in ticket_listings(markup).values()))
+
+    def test_verified_january_show_does_not_take_other_tickets_tariff(self):
+        now = datetime(2026, 12, 28, tzinfo=NOW.tzinfo)
+        source = "https://savacentar.rs/dogadjaji/zeljko-samardzic/"
+        page = (HTML.replace("Krcko Oraščić", "Željko Samardžić")
+                .replace("20.12.2026. 20:00", "29.01.2027.")
+                .replace("the_nutcracker_27347", "zeljko_samardzic_26455"))
+        listings = ticket_listings(
+            '<a href="/event/zeljko_samardzic_26455">29 January 2027 20:00 Željko '
+            'Sava centar - Plava dvorana Ulaznice od 2.900,00 RSD</a>'
+            '<a href="/event/zeljko_samardzic_28753">29 January 2027 18:00 Željko '
+            'Sava centar - Plava dvorana Ulaznice od 1.800,00 RSD</a>')
+        self.assertEqual(parse_detail(page, source, now, listings).price, "от 2 900 дин.")
+        wrong = parse_detail(page.replace("26455", "28753"), source, now, listings)
+        self.assertEqual(wrong.price, "не указана")
+        self.assertEqual(wrong.start.hour, 0)
+
+    def test_ticket_robots_limits_and_failure_are_nonfatal(self):
+        def reply(text, status=200):
+            response = MagicMock(status_code=status)
+            response.__enter__.return_value = response
+            response.iter_content.return_value = [text.encode()]
+            return response
+
+        for robot in (reply("User-agent: *\nDisallow: /venue/"), reply("", 503),
+                      reply("", 302), requests.Timeout()):
+            session = Mock()
+            session.get.side_effect = [robot]
+            self.assertEqual(_fetch_listings(session, "Serbia24Afisha"), {})
+            self.assertEqual(session.get.call_count, 1)
+        for response in (requests.Timeout(), reply("", 302), reply("a" * 3_000_001)):
+            session = Mock()
+            session.get.side_effect = [reply("User-agent: *\nAllow: /"), response]
+            self.assertEqual(_fetch_listings(session, "Serbia24Afisha"), {})
+            self.assertEqual(session.get.call_count, 2)
+            self.assertEqual(session.get.call_args.args, (TICKET_VENUE,))
+            self.assertFalse(session.get.call_args.kwargs["allow_redirects"])
+            self.assertIn("timeout", session.get.call_args.kwargs)
+
     def test_both_verified_shows_keep_explicit_changes(self):
         now = datetime(2026, 12, 28, tzinfo=NOW.tzinfo)
         for day, suffix, ticket in [(29, "", "26455"), (30, "-2", "28753")]:

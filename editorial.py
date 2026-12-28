@@ -17,6 +17,7 @@ import requests
 from language_guard import ensure_russian, WrongLanguageError
 from context_guard import ensure_resolved_context, MissingContextError
 from reader_quality import validate_grade, QualityRejected, source_grounded_status_guard
+from s24_news_review import normalize_grouped_numbers, review_news
 
 LOG = logging.getLogger("serbia24.editorial")
 
@@ -27,6 +28,10 @@ REPETITION_WORDS = frozenset("""
 """.split())
 
 SYSTEM_RULES = """Ты выпускающий редактор РУССКОЯЗЫЧНОГО новостного канала «Сербия 24».
+Пиши короткий заголовок, ориентир 55–95 знаков. Имена передавай целиком на русском.
+Проверь русское управление и избегай буквального перевода. Сверяй с оригиналом
+суммы, валюты и даты. Различай дату заявления и начало выплат. Сохраняй
+будущее время запланированного события, указывай абсолютную дату, если она дана.
 Тебе дан материал сербского СМИ и черновой перевод.
 ОТВЕЧАЙ СТРОГО НА НОРМАТИВНОМ РУССКОМ ЯЗЫКЕ (Россия).
 Нельзя писать по-сербски ни латиницей, ни сербской кириллицей.
@@ -297,6 +302,7 @@ def _too_similar(a: str, b: str) -> bool:
 
 
 def _numbers(text: str) -> set[str]:
+    text = normalize_grouped_numbers(text)
     # "19:00" is a safe formatting of "19 часов"; a different minute is not.
     text = re.sub(r"\b([01]?\d|2[0-3]):00\b", r"\1", text)
     return {s for s in re.findall(r"(?<!\w)\d+(?:[.,]\d+)*(?!\w)", text)}
@@ -453,7 +459,7 @@ def _basic_checks(title: str, paragraphs: list[str] | tuple[str, ...],
     # Protect against made-up precise figures. If original facts were written
     # as words, AI may safely retain them as words, but not invent new digits.
     original_numbers = _numbers(factual_input)
-    output_numbers = _numbers(title + " ".join(parts))
+    output_numbers = _numbers(" ".join((title, *parts)))
     if output_numbers - original_numbers:
         raise EditorialError("В тексте появились цифры, которых нет в источнике")
     if any("\n" in p or p.strip().startswith(("-", "•", "#")) for p in parts):
@@ -622,6 +628,9 @@ def edit_with_gemini(source_title: str, source_paragraphs: list[str],
 
 REVIEWER_RULES = """Ты НЕ автор новости. Ты второй независимый выпускающий редактор,
 проверяющий готовый русскоязычный пост для обычных жителей Сербии.
+Сверь суммы, валюты и календарные даты с сербским оригиналом. План и объявление
+отличай от свершившегося факта. Устрани кальки, смешение алфавитов в словах
+и ошибки в падежах. Сократи заголовок до 105 знаков с сохранением главного факта.
 
 Прочитай исходные факты и черновик. Мысленно представь читателя, который
 ничего не знает о теме. Если смысл термина, размер изменения, причина спора,
@@ -771,6 +780,13 @@ def _review(
             final = _basic_checks(
                 checked.get("title", ""), checked.get("paragraphs", []), factual
             )
+            issues = review_news(
+                final.title, final.paragraphs, "\n".join([article_title, *factual_paragraphs])
+            )
+            if len(final.title) > 105:
+                issues.append("Сократите заголовок до 105 знаков")
+            if issues:
+                raise EditorialError("; ".join(issues))
             source_grounded_status_guard(
                 article_title + " " + " ".join(factual_paragraphs),
                 final.title, final.paragraphs,

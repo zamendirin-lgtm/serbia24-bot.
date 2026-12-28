@@ -24,6 +24,108 @@ CULTURE = re.compile(
     re.IGNORECASE,
 )
 MAX_DETAILS = 90
+TICKET_VENUE = "https://tickets.rs/venue/sava_centar_3"
+_MONTHS = {
+    name: month for month, variants in enumerate((
+        "january januar januara", "february februar februara", "march mart marta", "april aprila",
+        "may maj maja", "june jun juna", "july jul jula", "august avgust avgusta",
+        "september septembar septembra", "october oktobar oktobra",
+        "november novembar novembra", "december decembar decembra",
+    ), 1) for name in variants.split()
+}
+_SHOW = re.compile(
+    r"\b(\d{1,2})\.?\s+([a-z]+)\s+(20\d{2})\.?\s+(\d{1,2}):(\d{2})\b", re.I,
+)
+_HALL = re.compile(
+    r"\bSava Cent(?:ar|er)\b(?:\s*[-–—]\s*(?:Plava dvorana|Blue Hall))?"
+    r"(?:,\s*(?:Beograd|Belgrade))?\s*$", re.I,
+)
+_FROM_PRICE = re.compile(
+    r"\s+(?:(?:ulaznice|tickets?)\s+)?(?:od|from)\s+"
+    r"(\d{1,3}(?:[. ]\d{3})+|\d{1,7})(?:,00)?(?:\s*RSD)?"
+    r"(?:\s+keyboard_arrow_right)?\s*$", re.I,
+)
+
+
+def _ticket_path(url):
+    """Only a concrete ticket, never a tour, affiliate host or checkout total."""
+    try:
+        p = urlparse(urljoin(TICKET_VENUE, url))
+    except ValueError:
+        return ""
+    if p.scheme != "https" or p.netloc.lower() not in {"tickets.rs", "www.tickets.rs"} or p.params:
+        return ""
+    path = p.path.rstrip("/")
+    return path if re.fullmatch(r"/event/[a-z0-9_-]+_\d+", path) else ""
+
+
+def _ticket_row(text):
+    """Tickets.rs has both a date-first list and title-first promotional cards."""
+    text = " ".join(text.split())
+    times = list(_SHOW.finditer(text))
+    if len(times) != 1:
+        return None
+    day, month, year, hour, minute = times[0].groups()
+    try:
+        stamp = datetime(int(year), _MONTHS[month.lower()], int(day), int(hour), int(minute))
+    except (KeyError, ValueError):
+        return None
+    rest = text[times[0].end():]
+    price = _FROM_PRICE.search(rest)
+    # Reject e.g. the foyer, a different hall, and amounts in other currencies.
+    if not _HALL.search(rest[:price.start()] if price else rest):
+        return None
+    value = int(re.sub(r"[. ]", "", price[1])) if price else 0
+    return stamp, value
+
+
+def ticket_listings(markup):
+    """Index visible listings by event path AND date. Discard contradictory rows."""
+    soup = BeautifulSoup(markup, "html.parser")
+    for hidden in soup.select(
+        "script, style, template, noscript, [hidden], [aria-hidden=true], "
+        "[style*='display:none'], [style*='display: none'], [style*='visibility:hidden']"
+    ):
+        hidden.decompose()
+    candidates = {}
+    for link in soup.select("a[href]"):
+        path = _ticket_path(link["href"])
+        if not path:
+            continue
+        row = _ticket_row(link.get_text(" ", strip=True))
+        if row:
+            candidates.setdefault((path, row[0].date()), set()).add(row)
+    return {key: next(iter(rows)) for key, rows in candidates.items() if len(rows) == 1}
+
+
+def _limited_text(response, limit):
+    data = bytearray()
+    for chunk in response.iter_content(chunk_size=16_384):
+        if len(data) + len(chunk) > limit:
+            raise ValueError("Tickets.rs response too large")
+        data.extend(chunk)
+    return data.decode("utf-8-sig", "replace")
+
+
+def _fetch_listings(session, ua):
+    """One optional bounded lookup per collection, never one request per show."""
+    try:
+        with session.get("https://tickets.rs/robots.txt", timeout=(3, 5), allow_redirects=False,
+                         stream=True) as response:
+            if response.status_code == 200:
+                policy = RobotFileParser()
+                policy.parse(_limited_text(response, 512_000).splitlines())
+                if not policy.can_fetch(ua, TICKET_VENUE):
+                    return {}
+            elif response.status_code not in (404, 410):
+                return {}
+        with session.get(TICKET_VENUE, timeout=(3, 8), allow_redirects=False, stream=True) as response:
+            if response.status_code != 200:
+                return {}
+            return ticket_listings(_limited_text(response, 3_000_000))
+    except (requests.RequestException, OSError, ValueError):
+        print("Tickets.rs venue list unavailable; keeping Sava Centar event details.")
+        return {}
 
 
 def source_url(value: str) -> str:
@@ -49,7 +151,7 @@ def event_links(markup: str) -> list[str]:
     return found[:MAX_DETAILS]
 
 
-def parse_detail(markup: str, url: str, now: datetime):
+def parse_detail(markup: str, url: str, now: datetime, listings=None):
     from afisha_bot import Event, TZ, clean, event_in_window, safe_ticket_url
 
     source = source_url(url)
@@ -142,8 +244,15 @@ def parse_detail(markup: str, url: str, now: datetime):
         ("/dogadjaji/zeljko-samardzic-2/", "2027-01-30"): "/event/zeljko_samardzic_28753",
     }
     ref = confirmed.get((urlparse(source).path.rstrip("/") + "/", start.date().isoformat()))
-    if (ref and not match.group(4) and urlparse(ticket).hostname in {"www.tickets.rs", "tickets.rs"}
-            and urlparse(ticket).path.rstrip("/") == ref):
+    path = _ticket_path(ticket)
+    row = (listings or {}).get((path, start.date())) if path and (not ref or ref == path) else None
+    if row:
+        stamp, amount = row
+        if not match.group(4):
+            start = start.replace(hour=stamp.hour, minute=stamp.minute)
+        if amount and start.time() == stamp.time():
+            price = f"от {amount:,} дин.".replace(",", " ")
+    elif ref and not match.group(4) and path == ref:
         start = start.replace(hour=20)
     event = Event(
         url=source, title=title, city="Белград",
@@ -181,6 +290,7 @@ def collect_sava_events(session: requests.Session, now: datetime):
             links.insert(0, links.pop(links.index(featured)))
         print(f"Sava Centar official event links checked: {len(links)}")
         found, seen = [], set()
+        listings = _fetch_listings(session, UA) if links else {}
         for link in links:
             if not robot.can_fetch(UA, link):
                 if link == featured:
@@ -189,7 +299,7 @@ def collect_sava_events(session: requests.Session, now: datetime):
             try:
                 page = session.get(link, timeout=15)
                 page.raise_for_status()
-                event = parse_detail(page.text, link, now)
+                event = parse_detail(page.text, link, now, listings)
             except requests.RequestException:
                 if link == featured:
                     print("Sava Centar Nutcracker page temporarily unavailable.")
