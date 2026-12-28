@@ -83,6 +83,11 @@ title_ru (строка), summary_ru (строка).
 Нельзя выдумывать факты, участников, цены, даты,
 условия входа, программу и места. Отдельные дата, время, стоимость, адрес,
 город и ссылка будут добавлены программой — не дублируй их в тексте.
+Не переноси в текст строки расписания, пункты меню и кнопки покупки.
+Сверяй часть суток с event_start_time по Белграду. Если время неизвестно,
+не упоминай утро, день или вечер. Не переводи идиомы дословно.
+Сохраняй оригинальные названия в кавычках. В русской передаче имён
+пиши «Желько Самарджич» и «Тияна Богичевич».
 Если дата события ПОЗЖЕ текущей даты (future_event=true), пиши о нём только в будущем времени: «пройдёт», «состоится», «будет». Не говори «проходит», «идёт», «прошёл» о будущем событии.
 Названия площадок передавай по-русски естественно, не переводи буквально по созвучию.
 Например: Sava Centar — «Сава Центар», Plava dvorana — «Синий зал»,
@@ -104,16 +109,63 @@ class EditedEvent:
     provider: str
 
 
+_MTS_FOOTER = re.compile(
+    r"\s+\d{1,2}\.?\s*(?:мар|mar|јан|янв|jan|фев|feb|апр|apr|май|maj|јун|июн|jun|"
+    r"июл|jul|авг|avg|сен|sep|окт|okt|ноя|nov|дек|dec)\.?\s*"
+    r"(?:пн|вт|ср|чт|пт|сб|вс|pon|uto|sre|čet|pet|sub|ned)\.?\s*"
+    r"(?:Белград|Beograd)\s*(?:МТС|mts)(?:\s*(?:Dvorana|Дворана))?\s*"
+    r"(?:Театральное представление|Спектакли|Концерты|Прочее|Predstave|Koncerti|Ostalo)"
+    r"\s*\d{1,2}:\d{2}\s*\.?$", re.I,
+)
+
+
+def _polish_copy(event, title: str, summary: str) -> tuple[str, str]:
+    """Repair known translation artefacts without changing quoted Serbian names."""
+    wedding = re.search(r"\b(?:crnogorska svadba|црногорска свадба)\b", event.title, re.I)
+
+    def repair(text):
+        text = _MTS_FOOTER.sub("", " ".join(text.split()))
+        # Only the two hybrid Russian spellings. Leave Самарџић and Богићевић intact.
+        text = re.sub(r"\bСамарджић(?=(?:а|у|ем|е)?\b)", "Самарджич", text, flags=re.I)
+        text = re.sub(r"\bБогићевич\b", "Богичевич", text, flags=re.I)
+        if wedding:
+            text = re.sub(r"\bчерногория свадьба\b", "Черногорская свадьба", text, flags=re.I)
+            text = re.sub(r"\bкогда все смешивают пальцы\b", "когда все вмешиваются", text, flags=re.I)
+            text = text.replace("трёх аншлаговых залов", "трёх аншлагов")
+        return text
+
+    title, summary = repair(title), repair(summary)
+    # Remove a contradictory lead-in only for a performance, never the plot
+    # of a play, its title or an advertised evening programme.
+    local = event.start.astimezone(TZ)
+    end = getattr(event, "end", None)
+    if end:
+        end = end.astimezone(TZ)
+    if local.hour < 17 and (not end or (end.date() == local.date() and end.hour < 17)):
+        month = ("января февраля марта апреля мая июня июля августа сентября октября ноября декабря"
+                 .split()[local.month - 1])
+        summary = re.sub(
+            r"^(?:(?:воскресным|субботним|пятничным|будним)\s+)?вечером\s+"
+            rf"(?:0?{local.day}\s+{month}\s+)?"
+            r"(?=[^.!?]{0,85}\b(?:выступят|выступит|пройд[её]т|состоится|покажут|прозвучат|"
+            r"начн[её]тся|зрители смогут|зрители увидят|зрителей жд[уёе]т)\b)([а-яё])",
+            lambda m: m[1].upper(), summary, flags=re.I,
+        )
+    return title, summary
+
+
 def _facts(event) -> dict:
+    local = event.start.astimezone(TZ)
     return {
         "source_title": event.title[:150],
-        "source_description": event.description[:600],
+        "source_description": _MTS_FOOTER.sub("", event.description.strip())[:600],
         "city": event.city,
         "venue": event.venue,
         "kind": event.category,
-        "event_start_date": event.start.date().isoformat(),
+        "event_start_date": local.date().isoformat(),
+        "event_start_time": local.strftime("%H:%M") if local.hour or local.minute else None,
         "current_date": datetime.now(TZ).date().isoformat(),
-        "future_event": event.start.date() > datetime.now(TZ).date(),
+        "future_event": local.date() > datetime.now(TZ).date(),
     }
 
 
@@ -133,8 +185,7 @@ def _validate(response: dict, event, provider: str) -> EditedEvent:
     title, summary = response.get("title_ru"), response.get("summary_ru")
     if not isinstance(title, str) or not isinstance(summary, str):
         raise EditRejected("Missing Russian editorial copy")
-    title = re.sub(r"\s+", " ", title).strip()
-    summary = re.sub(r"\s+", " ", summary).strip()
+    title, summary = _polish_copy(event, title, summary)
     if not (8 <= len(title) <= 130 and 45 <= len(summary) <= 370):
         raise EditRejected("AI title or summary is not concise/readable")
     if len(re.findall(r"[А-Яа-яЁё]", title)) < 5:
@@ -143,10 +194,11 @@ def _validate(response: dict, event, provider: str) -> EditedEvent:
         raise EditRejected("AI summary isn't Russian")
     if any(token in (title + summary).lower() for token in ("https://", "http://", "<script", "code fences")):
         raise EditRejected("AI output contains unsupported formatting")
-    if event.start.date() > datetime.now(TZ).date():
+    if event.start.astimezone(TZ).date() > datetime.now(TZ).date():
         if re.search(r"\b(?:проходит|идёт|идет|состоялся|состоялась|состоялись|начался|началась|прошёл|прошла|завершился)\b", title + " " + summary, re.IGNORECASE):
             raise EditRejected("AI described a future event as already happening")
-    original = " ".join(str(v) for v in _facts(event).values())
+    # Prompt timing metadata must not authorize new numbers in editorial text.
+    original = " ".join(str(v) for k, v in _facts(event).items() if k != "event_start_time")
     if _numbers(title + " " + summary) - _numbers(original):
         raise EditRejected("AI introduced unsupported numbers")
     return EditedEvent(title, summary, score, provider)
@@ -275,8 +327,9 @@ def _translation_only_fallback(event) -> EditedEvent | None:
             record_editor_event("translation_unavailable")
             return ""
 
-        title = re.sub(r"\s+", " ", translate(source_title)).strip()
-        summary = re.sub(r"\s+", " ", translate(source_description[:390])).strip()
+        title, summary = _polish_copy(
+            event, translate(source_title), translate(_MTS_FOOTER.sub("", source_description)[:390])
+        )
         if not (8 <= len(title) <= 130 and 65 <= len(summary) <= 320):
             return None
         if len(re.findall(r"[А-Яа-яЁё]", title)) < 5:
