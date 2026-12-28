@@ -258,5 +258,5 @@ def find_licensed_photo(session: requests.Session, event) -> LicensedPhoto | Non
     # Previous editions of this same event can illustrate recurring events.
     # A photo of the building or surrounding street is NOT suitable for a
     # concert announcement, even when correctly labelled "Фото площадки".
-    # Leave the post text-only rather than using irrelevant venue photography.
+    # The caller can use its own card rather than unrelated venue photography.
     return _lookup(session, subject, event.start.year, "archive")

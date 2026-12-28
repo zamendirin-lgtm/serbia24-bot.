@@ -77,8 +77,8 @@ def current_status(now: datetime | None = None) -> dict:
         reason = "publisher_not_invoked"
     elif report and report.get("outcome") == "no_editorial_approval":
         reason = "no_editorial_approval"
-    elif report and report.get("outcome") == "telegram_send_failed":
-        reason = "telegram_send_failed"
+    elif report.get("outcome") in ("telegram_send_failed", "telegram_delivery_unknown", "photo_unavailable"):
+        reason = report["outcome"]
     elif report and report.get("outcome") == "no_candidates":
         reason = "no_candidates"
     elif age_hours is not None and age_hours >= 24:

@@ -87,7 +87,7 @@ class ImprovementsTests(unittest.TestCase):
 
     def test_publish_sends_generated_image_without_unrelated_photo(self):
         response = Mock(ok=True)
-        response.json.return_value = {"ok": True}
+        response.json.return_value = {"ok": True, "result": {"message_id": 1, "photo": [{"file_id": "p"}]}}
         session = Mock()
         session.post.return_value = response
         poster = branded_poster("Театр", "Белград", "05.12.2026")

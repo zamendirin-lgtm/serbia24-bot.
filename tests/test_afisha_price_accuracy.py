@@ -33,15 +33,11 @@ class AccurateAfishaPrices(unittest.TestCase):
         events = parse_belgrade_cards(listing("A concert", "Concert Hall", "1200 RSD"), NOW)
         self.assertEqual(events[0].price, "от 1200 дин. (по данным афиши)")
 
-    def test_plain_text_never_asks_telegram_for_source_preview(self):
-        success = Mock(ok=True, status_code=200)
-        success.json.return_value = {"ok": True}
+    def test_no_photo_never_asks_telegram_for_source_preview(self):
         session = Mock()
-        session.post.return_value = success
-        self.assertTrue(publish(session, "private-test", "@afisha", "Event",
-                                "https://www.runbgd.com/whats-on/test-event"))
-        self.assertEqual(session.post.call_count, 1)
-        self.assertTrue(session.post.call_args.kwargs["json"]["link_preview_options"]["is_disabled"])
+        self.assertFalse(publish(session, "private-test", "@afisha", "Event",
+                                 "https://www.runbgd.com/whats-on/test-event"))
+        session.post.assert_not_called()
 
 
 if __name__ == "__main__":

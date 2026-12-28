@@ -97,8 +97,16 @@ def clean_text(value: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(result)).strip()
 
 
+# Generic Cyrillic transliteration produces "sh", "ch" etc., whereas
+# Serbian Latin š, č and ć become "s", "c" and "c". Match both scripts.
+_SERBIAN_LETTERS = str.maketrans({
+    "ш": "s", "ж": "z", "ч": "c", "ћ": "c", "ђ": "d",
+    "љ": "lj", "њ": "nj", "џ": "dz", "ј": "j", "х": "h", "ц": "c",
+})
+
+
 def normalized_title(value: str) -> str:
-    value = unidecode(value or "").lower()
+    value = unidecode((value or "").lower().translate(_SERBIAN_LETTERS)).lower()
     return re.sub(r"[^a-z0-9]+", " ", value).strip()
 
 
@@ -132,12 +140,13 @@ SERBIA_LOCATIONS = (
     "jagod", "vranj", "sremsk", "smederev", "prokupl", "bor",
     "kikind", "pirot", "ruma", "indjij", "back", "zlatibor",
     "mladenov", "cukaric", "palilul", "kosjer",
-    "surcin", "pazov",
+    "surcin", "pazov", "zvezdar", "mirijev", "banov brd", "banovom brd",
+    "karaburm", "petrovaradin", "detelinar", "novog sada", "novim sadom",
 )
 SERBIA_ACTORS = (
     "vucic", "brnabic", "dacic", "vulin", "ruzic", "mup srbije",
     "skupstina srbije", "vlada srbije", "putevi srbije",
-    "narodna banka srbije", "nbs", "eps",
+    "narodna banka srbije", "nbs", "eps", "rfzo", "euprava", "infostan",
 )
 KOSOVO_PLACES = (
     "kosovo", "kosova", "kosov", "zubin potok", "zubinom potoku",
@@ -257,11 +266,80 @@ def foreign_centered_story(article: Article) -> bool:
     return True
 
 
+# Check the publisher's label separately from the headline. An ad presented
+# with a neutral headline often discloses sponsorship only in the first line.
+AD_LABEL = re.compile(
+    r"^(?:promo|sponzorisano|sponzorisan[ia] (?:tekst|sadrzaj|objava)|"
+    r"placen[ia] (?:tekst|oglas|objava)|partnerski (?:tekst|sadrzaj)|"
+    r"promotivni (?:tekst|sadrzaj)|pr tekst|advertorial|necete verovati)\b"
+)
+SALES_PITCH = re.compile(
+    r"\b(?:kupite odmah|porucite odmah|rezervisite odmah|iskoristite popust|"
+    r"uz promo ?kod|iskoristite promo ?kod|ostvarite popust|"
+    r"samo danas uz popust|prijavite se i osvojite)\b"
+)
+
+
+def commercial_copy(text: str) -> bool:
+    lead = normalized_title(text[:600])
+    return bool(AD_LABEL.match(lead) or SALES_PITCH.search(lead))
+
+
+def sponsored_story(article: Article) -> bool:
+    try:
+        path = urlsplit(article.url).path.lower()
+    except ValueError:
+        return True
+    return (bool(re.search(r"/(?:promo|sponzorisano|advertorial|pr-tekst)/", path))
+            or commercial_copy(article.title) or commercial_copy(article.summary))
+
+
+# A subject alone ("bus", "foreigner") is not news. Require a concrete
+# change or deadline as well as independent geographic evidence in relevant().
+RESIDENCE = re.compile(
+    r"\b(?:(?:privremen\w*|staln\w*|prijav\w*|produzen\w*) borav\w*|"
+    r"staln\w* nastanjen\w*|(?:jedinstven\w*|radn\w*) dozvol\w*|"
+    r"(?:uprav\w*|dozvol\w*|pravil\w*|termin\w*) za stranc\w*|"
+    r"zakon\w* o stranc\w*|vizn\w* rezim\w*|bel\w* karton\w*)\b"
+)
+RESIDENT_SERVICES = re.compile(
+    r"\b(?:euprava|e uprava|rfzo|infostan\w*|katast\w*|licn\w* kart\w*|"
+    r"porez\w* na imovin\w*|skolsk\w* upis\w*|upis\w* u (?:vrtic|skol)\w*|"
+    r"dom\w* zdravlja|zdravstven\w* (?:kartic|osiguranj)\w*|"
+    r"red\w* voznje|prevoz\w*|autobus\w*|tramvaj\w*|trolejbus\w*|"
+    r"linij\w* \d+|saobracaj\w*|parking\w*|vodosnabdevanj\w*|"
+    r"grejanj\w*|struj\w*|komunal\w*|putarin\w*|taks[aeu]|naknad[aeu])\b"
+)
+CONCRETE_CHANGE = re.compile(
+    r"\b(?:(?:izmen|promen|menj|uvod|ukida|produz|istice|pocinj|otvar|"
+    r"obustav|zatvar|prekid|poskup|pojeftin|povecav|smanjuj|raspisa)\w*|"
+    r"rok\w* za|stupa\w* na snagu|vazi od|od \d+|nece raditi|"
+    r"nov[aeio] (?:uslov|pravil|postupak|cen|tarif|red voznje|termin)\w*)\b"
+)
+SPECULATIVE_CHANGE = re.compile(
+    r"\b(?:moguc[aeio]|mogl\w*|predlaz\w*|mozda|spekul\w*)\b"
+)
+
+
+def resident_priority(title: str) -> int:
+    """Minimum priority for a specific resident-facing change, never a bonus stack."""
+    if SPECULATIVE_CHANGE.search(title):
+        return 0
+    if re.search(r"\bbez (?:vode|struje|grejanja)\b", title):
+        return 12
+    if CONCRETE_CHANGE.search(title):
+        if RESIDENCE.search(title):
+            return 14
+        if RESIDENT_SERVICES.search(title):
+            return 12
+    return 0
+
+
 def relevant(article: Article) -> bool:
     title = normalized_title(article.title)
     summary = normalized_title(article.summary[:450])
 
-    if foreign_centered_story(article):
+    if sponsored_story(article) or foreign_centered_story(article):
         return False
 
     # Kosovo-only stories require a Serbian state/institutional angle *in
@@ -291,7 +369,7 @@ def relevant(article: Article) -> bool:
     # For unanchored titles, allow the story only when local topical news
     # and a clear Serbia location/institution appear in its short excerpt.
     return (
-        contains_anchor(title, LOCAL_TOPIC_MARKERS)
+        (contains_anchor(title, LOCAL_TOPIC_MARKERS) or resident_priority(title) > 0)
         and has_serbia_anchor(summary, article.summary[:450])
     )
 
@@ -346,6 +424,15 @@ def major_national_story(article: Article) -> bool:
     # People watching a parliamentary broadcast in cafés, or a commentary
     # about public interest, is NOT an institutional decision or milestone.
     if contains_anchor(title, SECONDARY_PARLIAMENT_COVERAGE):
+        return False
+    # "Government in a caretaker mandate" describes the speaker. An official
+    # appointment or a pundit's prediction is not a change of government.
+    title = re.sub(r"\bu tehnickom mandatu\b", "", title)
+    if re.search(r"\b(?:izrazio nadu|ocekuje da|mogla bi|bice formirana)\b", title):
+        return False
+    if "nova vlast" in title and not contains_anchor(
+        title, ("izabran", "formiran", "preuz", "potvrd", "konstituis")
+    ):
         return False
     if contains_anchor(title, NATIONAL_INSTITUTIONS) and contains_anchor(
         title, NATIONAL_MILESTONES
@@ -559,10 +646,21 @@ def price_figure(text: str) -> bool:
     return bool(PRICE_AMOUNT_PATTERN.search(text or ""))
 
 
+def price_headline(title: str) -> bool:
+    # The 3-letter stem "cen" is deliberately a whole word in contains_anchor.
+    # Match real price inflections here without mistaking a "centar" for a price.
+    consumer_price = (
+        re.search(r"\bcen(?:a|e|i|u|om|ama)\b", title)
+        and contains_anchor(title, ("hran", "namirnic", "hleb", "mlek", "lekov",
+                                    "zakup", "kirij", "prevoz", "kart", "putarin"))
+    )
+    return bool(consumer_price) or contains_anchor(title, PRICE_NEWS)
+
+
 def is_price_story(article: Article) -> bool:
     title = normalized_title(article.title)
     summary = normalized_title(article.summary[:600])
-    return contains_anchor(title, PRICE_NEWS) or (
+    return price_headline(title) or (
         contains_anchor(title, ("trgovin", "maloprodaj", "trzist", "kupovin"))
         and contains_anchor(summary, PRICE_NEWS)
     )
@@ -575,6 +673,8 @@ def news_interest_score(article: Article, now: datetime) -> int:
     still apply. Do not prioritize a police story solely because it mentions
     2.7 million dinars of alleged damages.
     """
+    if sponsored_story(article):
+        return 0
     title = normalized_title(article.title)
     summary = normalized_title(article.summary[:650])
     price_story = is_price_story(article)
@@ -607,6 +707,7 @@ def news_interest_score(article: Article, now: datetime) -> int:
         score += 5
     if contains_anchor(title, ("vazduh",)) and contains_anchor(title, ("zagad",)):
         score += 8
+    score = max(score, resident_priority(title))
     if (
         contains_anchor(title, LOW_VALUE_TOPICS)
         and not price_story
@@ -618,6 +719,13 @@ def news_interest_score(article: Article, now: datetime) -> int:
         score -= 2
     if contains_anchor(title, ("menj", "promen", "nov", "uvod", "ukida", "objav")):
         score += 1
+    # A speculative bill increase must not beat a confirmed change just
+    # because the analyst quoted a price. Preserve major safety stories.
+    if (price_story and SPECULATIVE_CHANGE.search(title) and not category
+            and not major_national_story(article) and not critical_local_alert(article)
+            and not public_safety_breaking_story(article)
+            and not major_disaster_response_story(article)):
+        score = min(score, 5)
     # Avoid crowding out breaking public-safety news with an old price recap.
     age_hours = max(0.0, (now.timestamp() - article.published_ts) / 3600)
     if age_hours > 5:
@@ -649,6 +757,7 @@ def news_fresh_enough(article: Article, now: datetime) -> bool:
         return False
     return (
         major_national_story(article)
+        or resident_priority(normalized_title(article.title)) == 14
         or major_incident_story(article)
         or public_safety_breaking_story(article)
         or major_disaster_response_story(article)
@@ -1280,7 +1389,7 @@ def select_news_paragraphs(blocks: list[str], headline: str) -> list[str]:
     # For a price-focused article, extract a concrete currency amount when
     # it appears in the original body but not in the opening paragraphs.
     # Never estimate prices and never create amounts not found in the source.
-    if contains_anchor(normalized_title(headline), PRICE_NEWS):
+    if price_headline(normalized_title(headline)):
         if not any(price_figure(paragraph) for paragraph in paras):
             for block in blocks[:12]:
                 extra = next((
@@ -1316,6 +1425,9 @@ def fetch_editorial_paragraphs(article: Article) -> list[str]:
         # Avoid huge pages; text article extraction handles first few MB.
         # Let the extractor detect HTML charset from the original bytes.
         paragraphs = extract_article_paragraphs(response.content[:2_000_000])
+        if any(commercial_copy(p) for p in paragraphs[:2]):
+            # Do not fall back to a neutral RSS excerpt from a sponsored page.
+            raise RuntimeError("Рекламный материал в первоисточнике")
         # The main post has 2-3 chosen paragraphs, but an editor cannot
         # explain conditions and antecedents if the rest of the article is
         # withheld. Preserve extra *source* text for fact-grounded review.

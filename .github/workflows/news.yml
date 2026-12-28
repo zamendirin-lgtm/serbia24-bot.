@@ -13,9 +13,6 @@ on:
       - 'Serbia24 bots — private /start channel welcome'
     types: [completed]
     branches: [main]
-  push:
-    paths:
-      - '.github/workflows/news.yml' # verify 10/day and 90-minute posting interval without publishing during night hours
 
 permissions:
   contents: write
@@ -34,6 +31,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -46,6 +45,7 @@ jobs:
           # Full cross-project tests still run independently in tests.yml.
           for suite in \
             test_bot.py \
+            test_news_residents.py \
             test_context_guard.py \
             test_editorial.py \
             test_history.py \
@@ -108,13 +108,39 @@ jobs:
         if: steps.credentials.outputs.ready == 'true'
         run: python scripts/persist_history.py
 
-      # Only a short daytime fallback check; this does not change the news bot.
-      - name: Afisha fallback check on reliable news schedule
-        if: github.event_name == 'schedule'
-        continue-on-error: true
+  # Share the Afisha lock and read current history after acquiring it.
+  afisha_backup:
+    if: github.event_name == 'schedule'
+    concurrency:
+      group: serbia24-afisha
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Check the local backup window before installing dependencies
+        id: slot
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          from datetime import datetime
+          from scripts.afisha_backup import due, TZ
+          print("ready=" + str(due(datetime.now(TZ))).lower())
+          PY
+      - uses: actions/setup-python@v5
+        if: steps.slot.outputs.ready == 'true'
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        if: steps.slot.outputs.ready == 'true'
+        run: python -m pip install -r requirements.txt
+      - name: Use the same verified destination as the regular edition
+        if: steps.slot.outputs.ready == 'true'
         env:
           AFISHA_BOT_TOKEN: ${{ secrets.AFISHA_BOT_TOKEN || secrets.PROPERTY_BOT_TOKEN }}
-          AFISHA_CHAT_ID: '@Serbia24Afisha'
+          AFISHA_CHAT_ID: ${{ vars.AFISHA_CHAT_ID || secrets.AFISHA_CHAT_ID || vars.PROPERTY_CHAT_ID || secrets.PROPERTY_CHAT_ID || '@Serbia24Afisha' }}
+          AFISHA_EDITOR_FALLBACK: '1'
           AFISHA_ENABLE_TONS: '1'
           AFISHA_ENABLE_BELGRADE: '1'
           AFISHA_ENABLE_SUBOTICA: '1'
@@ -123,7 +149,13 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           EDITOR_MODEL: 'gemini-3.5-flash-lite'
-        run: python scripts/afisha_backup.py
+        run: |
+          if [ -z "$AFISHA_BOT_TOKEN" ]; then
+            echo "::notice::Skipping backup, no Afisha token configured."
+            exit 0
+          fi
+          python scripts/check_afisha_telegram.py
+          python scripts/afisha_backup.py
 
 
   # Independent science-channel job on an already verified, reliably triggered

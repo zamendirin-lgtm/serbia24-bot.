@@ -1,8 +1,8 @@
 """Serbia 24 | Afisha: independent, source-linked Serbia event announcements.
 
 First source: Novi Sad Tourism Organisation's public events calendar. Only brief
-factual metadata is used; original event media is represented by a link preview,
-not copied. Curated, owner-authorized JSON is accepted for other Serbian cities.
+factual metadata is used. Send an organizer poster, licensed image or a
+Serbia 24 illustration. Curated JSON is accepted for other Serbian cities.
 """
 from __future__ import annotations
 
@@ -27,6 +27,9 @@ from afisha_editor import edit_event, editor_diagnostics
 from afisha_photos import find_licensed_photo
 from afisha_context import contextual_lines
 from afisha_cards import branded_poster
+from afisha_delivery import (
+    DeliveryRejected, DeliveryUnknown, PhotoReceipt, fit_caption, send_photo,
+)
 from afisha_media import trusted_event_image
 
 TZ = ZoneInfo("Europe/Belgrade")
@@ -588,7 +591,7 @@ def finalize_afisha_post(post: str, photo_credit: str = "") -> str:
 
 def format_event(event: Event, title_ru: str = "", description_ru: str = "", *, reminder: bool = False) -> str:
     title = html.escape(title_ru or event.title)
-    description = html.escape(normalize_sava_description(description_ru)) if description_ru else (
+    description = html.escape(normalize_sava_description(description_ru)[:500]) if description_ru else (
         "Подробная программа и условия — на странице организатора."
     )
     if event.end and event.end.date() != event.start.date():
@@ -625,7 +628,7 @@ def format_event(event: Event, title_ru: str = "", description_ru: str = "", *, 
         f"📅 <b>Дата:</b> {when}\n"
         f"📍 <b>Город:</b> {html.escape(event.city)}{venue}\n"
         f"🎟 <b>Цена:</b> {html.escape(event.price)}{context_line}\n\n"
-        f"📝 {description[:500]}\n\n"
+        f"📝 {description}\n\n"
         f'🔗 <a href="{link}">Подробности</a>{ticket_line}'
         + (f'\n<a href="{link}">📷</a>' if event.image and urlparse(event.url).hostname in (
             "savacentar.rs", "www.savacentar.rs", "novisad.travel", "www.novisad.travel",
@@ -760,6 +763,12 @@ def slot_already_used(seen: dict, now: datetime) -> bool:
         previous = parse_date(entry.get("published_at"))
         if previous and posting_slot(previous) == slot:
             return True
+    for row in seen.values():
+        if isinstance(row, dict) and row.get("delivery_state") == "unknown":
+            attempt = parse_date(row.get("attempted_at"))
+            if (attempt and attempt.date() == now.astimezone(TZ).date()
+                    and posting_slot(attempt) == slot):
+                return True
     return False
 
 
@@ -779,7 +788,8 @@ def post_spacing_ok(seen: dict, now: datetime, minutes: int = 90) -> bool:
     for row in seen.values():
         if not isinstance(row, dict) or row.get("corrected_test") is True or row.get("digest_item") is True:
             continue
-        stamp = parse_date(row.get("published_at"))
+        stamp = parse_date(row.get("attempted_at") if row.get("delivery_state") == "unknown"
+                           else row.get("published_at"))
         if stamp:
             diff = now - stamp.astimezone(TZ)
             if timedelta(0) <= diff < timedelta(minutes=minutes):
@@ -1105,36 +1115,35 @@ def _official_poster(url: str, source_url: str = "") -> bool:
 
 
 def _send_event_photo(session: requests.Session, api: str, chat: str,
-                      caption: str, image_url: str, source_url: str = "") -> bool:
+                      caption: str, image_url: str, source_url: str = "",
+                      *, commons: bool = False) -> PhotoReceipt | None:
     """Try Telegram photo-by-URL, then upload validated official image bytes."""
     payload = {
         "chat_id": chat, "photo": image_url,
         "caption": caption, "parse_mode": "HTML",
         "show_caption_above_media": False,
     }
-    try:
-        sent = session.post(api + "sendPhoto", json=payload, timeout=24)
-        if sent.ok and sent.json().get("ok") is True:
-            print("Afisha event published as photo with a Russian caption.")
-            return True
-    except (requests.RequestException, ValueError):
-        pass
+    kind = "commons" if commons else "organizer"
+    receipt = send_photo(session, api, chat, kind + "_url", json=payload, timeout=24)
+    if receipt:
+        return receipt
 
     print("Afisha photo: direct URL send failed; attempting binary upload.")
     # Telegram sometimes cannot fetch a poster URL due to redirects/CDN policy.
     # Upload its image bytes instead, but only after strict source/size checks.
     try:
-        downloaded = session.get(image_url, timeout=16)
+        downloaded = session.get(image_url, timeout=16, allow_redirects=False)
         downloaded.raise_for_status()
-        # A redirected download must remain on a vetted organizer media host.
+        if getattr(downloaded, "is_redirect", False) is True:
+            return None
         resolved = getattr(downloaded, "url", None)
-        if isinstance(resolved, str) and not _official_poster(resolved, source_url):
-            print("Afisha photo: image redirect left the trusted organizer CDN.")
-            return False
+        if (isinstance(resolved, str) and resolved != image_url
+                and (commons or not _official_poster(resolved, source_url))):
+            return None
         content = downloaded.content
         if not isinstance(content, bytes) or not (1024 <= len(content) <= 8_000_000):
             print("Official event image was missing or unusually sized.")
-            return False
+            return None
         if content.startswith(b"\xff\xd8\xff"):
             extension, content_type = "jpg", "image/jpeg"
         elif content.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -1152,88 +1161,72 @@ def _send_event_photo(session: requests.Session, api: str, chat: str,
                 extension, content_type = "jpg", "image/jpeg"
             except (OSError, ValueError):
                 print("Afisha photo: WEBP to JPEG conversion failed.")
-                return False
+                return None
         else:
             print("Afisha photo: downloaded response is not a supported poster.")
-            return False
-        uploaded = session.post(
-            api + "sendPhoto",
+            return None
+        return send_photo(
+            session, api, chat, kind + "_upload",
             data={"chat_id": chat, "caption": caption, "parse_mode": "HTML"},
             files={"photo": ("event." + extension, content, content_type)},
             timeout=32,
         )
-        if uploaded.ok and uploaded.json().get("ok") is True:
-            print("Afisha event photo uploaded directly with Russian caption.")
-            return True
     except (requests.RequestException, ValueError):
-        print("Afisha photo: binary upload failed.")
-    return False
+        print("Afisha photo: source download failed.")
+    return None
 
 
 def publish(session: requests.Session, token: str, chat: str, post: str,
             source_url: str, image_url: str = "",
             *, licensed_commons: bool = False,
-            generated_card: bytes | None = None) -> bool:
-    """Use a clean photo with Russian caption or text-only, never foreign previews.
-
-    Telegram link previews pull the source's Serbian/English title and synopsis,
-    making a second foreign-language block above the Russian announcement.
-    """
-    post = finalize_afisha_post(post)
+            generated_card: bytes | None = None) -> PhotoReceipt | None:
+    """Never post text alone or try another photo after uncertain delivery."""
+    post = fit_caption(finalize_afisha_post(post))
+    if not post:
+        print("Afisha caption too long even without the description. Holding.")
+        return None
     api = f"https://api.telegram.org/bot{token}/"
     official = _official_poster(image_url, source_url)
-    commons = (
-        licensed_commons
-        and urlparse(image_url).scheme == "https"
-        and urlparse(image_url).hostname == "upload.wikimedia.org"
-    )
-    if image_url:
-        image_host = urlparse(image_url).hostname or "(unknown)"
-        print(f"Afisha image: found=1 host={image_host} allowed={bool(official or commons)}.")
-    else:
-        print("Afisha image: no real event poster or verified licensed performer photo.")
-    if image_url and (official or commons) and len(post) <= 1024:
-        if _send_event_photo(session, api, chat, post, image_url, source_url):
-            return True
-        print("Afisha photo: both organizer photo send methods failed; using branded fallback.")
-    elif image_url and not (official or commons):
-        print("Afisha photo: image host not approved for this event source; using branded fallback.")
-    elif image_url:
-        print("Afisha photo: caption over 1024 chars; using full text format.")
-
-    # Own-brand artwork is always preferable to a misleading unrelated photo.
-    # Keep the full text-only fallback for captions that exceed 1024 chars.
-    if generated_card and len(post) <= 1024:
-        try:
-            sent = session.post(
-                api + "sendPhoto",
-                data={"chat_id": chat, "caption": post, "parse_mode": "HTML"},
-                files={"photo": ("serbia24-afisha.jpg", generated_card, "image/jpeg")},
-                timeout=28,
-            )
-            if sent.ok and sent.json().get("ok") is True:
-                print("Afisha published with own-brand event card.")
-                return True
-        except (requests.RequestException, ValueError):
-            print("Branded Afisha card send failed; trying text.")
-
-    try:
-        result = session.post(
-            api + "sendMessage",
-            json={
-                "chat_id": chat,
-                "parse_mode": "HTML",
-                "text": post,
-                "link_preview_options": {"is_disabled": True},
-            },
-            timeout=22,
+    commons = licensed_commons and image_url.startswith("https://upload.wikimedia.org/wikipedia/commons/")
+    if official or commons:
+        receipt = _send_event_photo(
+            session, api, chat, post, image_url, source_url, commons=commons,
         )
-        if result.ok:
-            return result.json().get("ok") is True
-        print(f"Telegram status {result.status_code}; check Afisha chat and bot rights.")
-    except (requests.RequestException, ValueError):
-        print("Telegram Afisha send failed.")
-    return False
+        if receipt:
+            return receipt
+    if not generated_card:
+        return None
+    # The credit belongs only to the organizer/Commons image, not our card.
+    caption = re.sub(r'\n<a href="[^"]+">📷</a>', "", post)
+    receipt = send_photo(
+        session, api, chat, "branded_card",
+        data={"chat_id": chat, "caption": caption, "parse_mode": "HTML"},
+        files={"photo": ("serbia24-afisha.jpg", generated_card, "image/jpeg")},
+        timeout=28,
+    )
+    if not receipt:
+        raise DeliveryRejected()
+    return receipt
+
+
+def hold_uncertain(seen: dict, events: list[Event], now: datetime) -> None:
+    """Guard the slot and each event without claiming a publication."""
+    for event in events:
+        key = hashlib.sha256(("unconfirmed|" + event.key).encode()).hexdigest()
+        seen[key] = {
+            "delivery_state": "unknown", "attempted_at": now.isoformat(),
+            "url": event.url, "event_start": event.start.isoformat(),
+            "title": event.title, "city": event.city, "venue": event.venue,
+        }
+    save_history(seen)
+    print("::warning::Afisha delivery not confirmed. Event held to prevent duplicates.")
+
+
+def save_history(seen: dict) -> None:
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = STATE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(seen, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    tmp.replace(STATE)
 
 
 def publication_allowed(now: datetime, *, initial: bool = False, seen: dict | None = None) -> bool:
@@ -1370,11 +1363,21 @@ def main() -> int:
     # A Friday roundup replaces one ordinary publication, never increases the cap.
     if now.astimezone(TZ).weekday() == 4 and posting_slot(now) == 2:
         from afisha_weekend import maybe_publish_weekend
-        if maybe_publish_weekend(session, token, chat, shortlisted, seen, now, dry=dry):
+        try:
+            roundup = maybe_publish_weekend(session, token, chat, shortlisted, seen, now, dry=dry)
+        except DeliveryUnknown:
+            # Let the history persistence step run, including on the backup job.
+            record_outcome("telegram_delivery_unknown")
+            return 0
+        except DeliveryRejected:
+            record_outcome("telegram_send_failed")
+            return 1
+        if roundup:
             record_outcome("published_weekend_roundup" if not dry else "dry_run")
             return 0
 
     published = False
+    photo_unavailable = False
     for event in shortlisted[:10]:
         # Require AI editorial approval and an adequate interest score.
         approved = edit_event(event)
@@ -1400,7 +1403,7 @@ def main() -> int:
             photo = find_licensed_photo(session, event)
             if photo:
                 with_credit = finalize_afisha_post(post, photo.credit_html())
-                if len(with_credit) <= 1024:
+                if fit_caption(with_credit):
                     post = with_credit
                     chosen_image = photo.image_url
                     licensed_commons = True
@@ -1413,9 +1416,22 @@ def main() -> int:
             card = branded_poster(approved.title_ru, event.city, event.start.strftime("%d.%m.%Y"))
         except (OSError, ValueError):
             card = None
-            print("Branded poster unavailable; full text will still publish.")
-        if publish(session, token, chat, post, event.url, chosen_image,
-                   licensed_commons=licensed_commons, generated_card=card):
+            print("Branded poster unavailable; require a verified photo.")
+        attempted_at = datetime.now(TZ)
+        if not publication_allowed(attempted_at, initial=initial, seen=seen):
+            record_outcome("quiet_hours")
+            return 0
+        try:
+            receipt = publish(session, token, chat, post, event.url, chosen_image,
+                              licensed_commons=licensed_commons, generated_card=card)
+        except DeliveryUnknown:
+            hold_uncertain(seen, [event], attempted_at)
+            record_outcome("telegram_delivery_unknown")
+            return 0
+        except DeliveryRejected:
+            record_outcome("telegram_send_failed")
+            return 1
+        if receipt:
             # Preserve the original event key on first publication, but keep
             # separate history records for monthly reminders of the same edition.
             history_key = (
@@ -1425,7 +1441,9 @@ def main() -> int:
             seen[history_key] = {
                 "url": event.url,
                 "event_start": event.start.isoformat(),
-                "published_at": now.isoformat(),
+                "published_at": attempted_at.isoformat(),
+                "message_id": receipt.message_id,
+                "media_source": receipt.media_source,
                 "topic": event_topic(event),
                 "ai_editor": approved.provider,
                 "title": event.title,
@@ -1434,15 +1452,15 @@ def main() -> int:
                 "is_free": event.price.startswith("Бесплатно"),
                 "reminder": reminder,
             }
-            STATE.parent.mkdir(parents=True, exist_ok=True)
-            STATE.write_text(json.dumps(seen, ensure_ascii=False, indent=2) + "\n",
-                             encoding="utf8")
+            save_history(seen)
             print(f"One quality Afisha event published. AI editor: {approved.provider}.")
             published = True
             break  # one per check and slot; maximum 6 per Belgrade calendar day
-        record_outcome("telegram_send_failed")
-        return 1
+        photo_unavailable = True
     if not published:
+        if photo_unavailable:
+            record_outcome("photo_unavailable")
+            return 0
         print("No editorially approved event; quality over quantity.")
         record_outcome("no_candidates" if not shortlisted else "no_editorial_approval")
     else:
