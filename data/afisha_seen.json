@@ -1570,5 +1570,19 @@
     "venue": "MTS Dvorana, Sala 1",
     "is_free": false,
     "reminder": false
+  },
+  "81746355df29aa884769717c42d4bbc40c16c7ca29125994618b7f32f71d82fc": {
+    "url": "https://savacentar.rs/dogadjaji/notre-dame-de-paris-3/",
+    "event_start": "2027-03-13T15:00:00+01:00",
+    "published_at": "2026-12-28T18:45:46.369569+01:00",
+    "message_id": 151,
+    "media_source": "organizer_url",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Notre-Dame de Paris",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
