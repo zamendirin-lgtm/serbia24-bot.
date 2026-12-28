@@ -7,12 +7,14 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 def _font(size: int, bold: bool = False):
-    path = ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold
-            else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
-    try:
-        return ImageFont.truetype(path, size)
-    except OSError:
-        return ImageFont.load_default()
+    # The Pillow built-in font may replace Cyrillic with empty squares.
+    for path in (("DejaVuSans-Bold.ttf", "arialbd.ttf", "LiberationSans-Bold.ttf") if bold
+                 else ("DejaVuSans.ttf", "arial.ttf", "LiberationSans-Regular.ttf")):
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            continue
+    raise OSError("No Cyrillic poster font available")
 
 
 def _wrap(draw: ImageDraw.ImageDraw, text: str, font, width: int, lines: int):

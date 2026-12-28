@@ -3,14 +3,14 @@ from __future__ import annotations
 
 import hashlib
 import html
-import json
 from datetime import datetime
-from urllib.parse import urlparse
 
 from afisha_bot import (
-    STATE, TZ, branded_poster, edit_event, event_topic,
+    TZ, branded_poster, edit_event, event_topic, hold_uncertain, save_history,
     finalize_afisha_post, monthly_reminder_due, posting_slot, publish,
+    publication_allowed,
 )
+from afisha_delivery import DeliveryUnknown, PhotoReceipt, fits_caption
 
 
 def weekend_candidates(shortlist, seen: dict, now: datetime):
@@ -58,7 +58,7 @@ def format_weekend(entries) -> str:
     return finalize_afisha_post("\n\n".join(parts))
 
 
-def create_weekend_history(seen, entries, now):
+def create_weekend_history(seen, entries, now, receipt: PhotoReceipt | None = None):
     """One actual Telegram message; individual events tagged to prevent reposts."""
     stamp = now.isoformat()
     digest_key = hashlib.sha256(("weekend|" + stamp).encode()).hexdigest()
@@ -67,6 +67,8 @@ def create_weekend_history(seen, entries, now):
         "published_at": stamp, "topic": "weekend",
         "city": "Сербия", "venue": "", "title": "Афиша выходных",
     }
+    if receipt:
+        seen[digest_key].update(message_id=receipt.message_id, media_source=receipt.media_source)
     for event, edited in entries:
         # A bundled item has a timestamp for reminders/dedupe but does not
         # count as a separate Telegram message in daily-limit calculations.
@@ -90,17 +92,28 @@ def maybe_publish_weekend(session, token, chat, shortlist, seen, now, *, dry=Fal
             return False
         checked.append((event, edited))
     post = format_weekend(checked)
-    if len(post) > 1024:
+    if not fits_caption(post):
         print("Afisha Friday roundup too long; using regular event instead.")
         return False
     if dry:
         print("Afisha Friday roundup preview (no Telegram):\n" + post)
         return True
-    card = branded_poster("Афиша выходных: 3 идеи", "Сербия", now.strftime("%d.%m.%Y"))
-    if not publish(session, token, chat, post, checked[0][0].url, generated_card=card):
+    try:
+        card = branded_poster("Афиша выходных: 3 идеи", "Сербия", now.strftime("%d.%m.%Y"))
+    except (OSError, ValueError):
+        print("Friday roundup poster unavailable. Trying a single event with photo.")
         return False
-    create_weekend_history(seen, checked, now)
-    STATE.parent.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(json.dumps(seen, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    attempted_at = datetime.now(TZ)
+    if not card or not publication_allowed(attempted_at):
+        return False
+    try:
+        receipt = publish(session, token, chat, post, checked[0][0].url, generated_card=card)
+    except DeliveryUnknown:
+        hold_uncertain(seen, selected, attempted_at)
+        raise
+    if not receipt:
+        return False
+    create_weekend_history(seen, checked, attempted_at, receipt)
+    save_history(seen)
     print("Afisha Friday roundup published as one verified message.")
     return True
