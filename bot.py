@@ -52,6 +52,20 @@ PUBLISH_START_HOUR = 8
 PUBLISH_END_HOUR = 22  # no posts at or after 22:00 Belgrade local time
 MIN_PUBLICATION_INTERVAL_MINUTES = 90  # 1.5 hours between actual posts
 
+# The existing GitHub history merger preserves timestamp maps, not arbitrary
+# new top-level fields. A separate key space survives a fresh runner without
+# claiming that a message was published or retaining any credentials.
+PENDING_NEWS = "pending-news:"
+
+
+def _publication_slots(state: dict):
+    for item in state.get("posted", []):
+        if isinstance(item, dict) and item.get("ts") is not None:
+            yield float(item["ts"])
+    for key, stamp in state.get("seen", {}).items():
+        if key.startswith(PENDING_NEWS):
+            yield float(stamp)
+
 
 def next_eligible_publication(state: dict, now: datetime, interval_minutes: int = MIN_PUBLICATION_INTERVAL_MINUTES) -> datetime | None:
     """Earliest allowed publication time based on persisted Telegram history.
@@ -61,11 +75,7 @@ def next_eligible_publication(state: dict, now: datetime, interval_minutes: int 
     """
     if interval_minutes < 1:
         raise ValueError("Publication interval must be positive")
-    latest = max(
-        (float(item["ts"]) for item in state.get("posted", [])
-         if isinstance(item, dict) and item.get("ts") is not None),
-        default=None,
-    )
+    latest = max(_publication_slots(state), default=None)
     if latest is None:
         return None
     return datetime.fromtimestamp(latest, timezone.utc) + timedelta(minutes=interval_minutes)
@@ -123,6 +133,13 @@ def canonical_url(raw: str) -> str:
 
 def article_id(article: Article) -> str:
     return hashlib.sha256(canonical_url(article.url).encode("utf8")).hexdigest()[:24]
+
+
+def _pending_key(article: Article) -> str:
+    identity = article_id(article)
+    title = normalized_title(article.title) or identity
+    fingerprint = hashlib.sha256(title.encode("utf8")).hexdigest()[:24]
+    return f"{PENDING_NEWS}{identity}:{fingerprint}"
 
 
 def recent_enough(article: Article, now: datetime, hours: int = 8) -> bool:
@@ -925,6 +942,11 @@ def is_duplicate(article: Article, state: dict, threshold: float = 0.86) -> bool
     """Catch repeated URLs and reworded coverage across all RSS sources."""
     if article_id(article) in state.get("seen", {}):
         return True
+    pending, fingerprint = _pending_key(article).rsplit(":", 1)
+    if any(key.startswith(PENDING_NEWS) and
+           (key.startswith(pending + ":") or key.endswith(":" + fingerprint))
+           for key in state.get("seen", {})):
+        return True
     title = normalized_title(article.title)
     for record in state.get("posted", []):
         previous_title = record.get("title_norm", "")
@@ -1631,19 +1653,68 @@ def photo_caption(article: Article, title_ru: str, summary_ru: str) -> str:
     return start + html.escape(content) + source
 
 
-def telegram_api(method: str, token: str, payload: dict, timeout: int = 25) -> tuple[bool, str]:
+class DeliveryUnknown(RuntimeError):
+    """A request may have reached Telegram. Do not send a second representation."""
+
+
+class DeliveryRejected(RuntimeError):
+    """An explicit Telegram rejection. A later run can safely try again."""
+
+
+class PublicationWindowClosed(RuntimeError):
+    """The publication window or the story freshness window has elapsed."""
+
+
+def _telegram_photo(token: str, channel: str, timeout: int, before_send=None, **options) -> bool:
+    """Only a confirmed Telegram bad request can allow a different photo."""
+    if before_send is not None:
+        before_send()
     try:
         response = requests.post(
-            f"https://api.telegram.org/bot{token}/{method}",
-            json=payload,
-            timeout=timeout,
+            f"https://api.telegram.org/bot{token}/sendPhoto",
+            timeout=timeout, allow_redirects=False, **options,
         )
         data = response.json()
-    except (requests.RequestException, ValueError):
-        return False, "Ошибка соединения с Telegram"
-    if response.status_code != 200 or not data.get("ok"):
-        return False, str(data.get("description", "Ошибка Telegram"))
-    return True, ""
+        status = response.status_code
+    except Exception:
+        # Requests exceptions may include URLs with credentials. Never log them.
+        raise DeliveryUnknown() from None
+    if not isinstance(data, dict) or type(status) is not int:
+        raise DeliveryUnknown()
+    if data.get("ok") is False:
+        code = data.get("error_code", status)
+        if (type(code) is int and 400 <= code < 500 and code != 408
+                and status in (200, code)):
+            if code == 400:
+                return False
+            raise DeliveryRejected()
+        raise DeliveryUnknown()
+    if status != 200 or data.get("ok") is not True:
+        raise DeliveryUnknown()
+    # The scheduled publisher always requires a receipt. Older direct callers
+    # also accept an acknowledgement with no result and keep their bool API.
+    if before_send is not None or "result" in data:
+        result = data.get("result")
+        if not isinstance(result, dict) or type(result.get("message_id")) is not int or result["message_id"] <= 0:
+            raise DeliveryUnknown()
+        photos = result.get("photo")
+        if not isinstance(photos, list) or not any(isinstance(p, dict) and p.get("file_id") for p in photos):
+            raise DeliveryUnknown()
+        if "chat" in result:
+            chat = result["chat"]
+            if not isinstance(chat, dict):
+                raise DeliveryUnknown()
+            actual = "@" + str(chat.get("username", "")) if channel.startswith("@") else str(chat.get("id", ""))
+            if actual.casefold() != channel.casefold():
+                raise DeliveryUnknown()
+    return True
+
+
+def telegram_api(method: str, token: str, payload: dict, timeout: int = 25, *, before_send=None) -> tuple[bool, str]:
+    if method != "sendPhoto":
+        raise ValueError("Unsupported news delivery method")
+    sent = _telegram_photo(token, payload["chat_id"], timeout, before_send, json=payload)
+    return sent, "" if sent else "Telegram отклонил фотографию"
 
 
 def _telegram_channel_avatar(token: str, channel: str) -> bytes:
@@ -1748,21 +1819,15 @@ def branded_fallback_photo(token: str, channel: str) -> bytes:
     return out.getvalue()
 
 
-def send_branded_fallback(token: str, channel: str, caption: str) -> None:
+def send_branded_fallback(token: str, channel: str, caption: str, *, before_send=None) -> None:
     """Never publish a text-only item if the user requested photo-only posts."""
     image = branded_fallback_photo(token, channel)
-    try:
-        response = requests.post(
-            f"https://api.telegram.org/bot{token}/sendPhoto",
-            data={"chat_id": channel, "caption": caption, "parse_mode": "HTML"},
-            files={"photo": ("serbia24.jpg", BytesIO(image), "image/jpeg")},
-            timeout=35,
-        )
-        payload = response.json()
-    except (requests.RequestException, ValueError):
-        raise RuntimeError("Не получилось отправить резервное фото в Telegram") from None
-    if not payload.get("ok") or response.status_code != 200:
-        raise RuntimeError("Telegram не принял резервное фото; новость пропущена")
+    if not _telegram_photo(
+        token, channel, 35, before_send,
+        data={"chat_id": channel, "caption": caption, "parse_mode": "HTML"},
+        files={"photo": ("serbia24.jpg", BytesIO(image), "image/jpeg")},
+    ):
+        raise DeliveryRejected()
 
 
 def post_telegram(
@@ -1772,10 +1837,11 @@ def post_telegram(
     preview_url: str = "",
     photo_url: str = "",
     caption: str = "",
+    *, before_send=None,
 ) -> bool:
     """Send real article picture or branded fallback, NEVER plain text."""
     if photo_url and caption:
-        success, error = telegram_api(
+        success, _ = telegram_api(
             "sendPhoto",
             token,
             {
@@ -1785,12 +1851,12 @@ def post_telegram(
                 "parse_mode": "HTML",
                 "show_caption_above_media": False,
             },
-            timeout=30,
+            timeout=30, before_send=before_send,
         )
         if success:
             return True
-        LOG.warning("Источник не дал отправить фото (%s); используем логотип", error)
-    send_branded_fallback(token, channel, caption or message)
+        LOG.warning("Telegram отклонил исходное фото. Используем логотип.")
+    send_branded_fallback(token, channel, caption or message, before_send=before_send)
     LOG.info("Опубликована новость с резервным логотипом канала")
     return False
 
@@ -1808,8 +1874,7 @@ def verify_telegram_bot(token: str, channel: str) -> None:
         except (requests.RequestException, ValueError):
             raise RuntimeError(f"Не удалось связаться с Telegram ({method})") from None
         if response.status_code != 200 or not payload.get("ok"):
-            description = payload.get("description", "unknown error")
-            raise RuntimeError(f"Telegram {method}: {description}")
+            raise RuntimeError(f"Telegram отклонил проверку {method}")
         return payload["result"]
 
     me = api("getMe")
@@ -1882,9 +1947,11 @@ def run() -> None:
     # Never exceed 10 news posts in a Belgrade-local calendar day.
     daily_limit = min(10, max(1, int(os.getenv("DAILY_LIMIT", "10"))))
     per_run_limit = 1
+    # An unconfirmed delivery may have reached the channel. Reserve its slot
+    # for rate limiting without adding it to the list of published stories.
     posted_today = sum(
-        1 for p in state["posted"]
-        if datetime.fromtimestamp(float(p["ts"]), TZ).date() == now_local_date
+        1 for ts in _publication_slots(state)
+        if datetime.fromtimestamp(ts, TZ).date() == now_local_date
     )
     remaining = min(per_run_limit, daily_limit - posted_today)
     if remaining <= 0:
@@ -1925,6 +1992,7 @@ def run() -> None:
             continue
         if is_duplicate(article, state):
             continue
+        attempted = False
         try:
             title_ru, summary_ru = translate_article(article, translator)
             message = format_post(article, title_ru, summary_ru)
@@ -1951,11 +2019,45 @@ def run() -> None:
                             LOG.info("Повторяющаяся фотография: %s", article.source)
                             image_url = ""
                 caption = photo_caption(article, title_ru, summary_ru)
-                sent_image = post_telegram(
-                    message, token, channel, article.url, image_url, caption
-                )
+                pending = _pending_key(article)
+
+                def before_send() -> None:
+                    nonlocal attempted
+                    # Reserve the story before the first POST. A process crash
+                    # after Telegram has accepted it must not cause a local retry.
+                    if not attempted:
+                        attempted = True
+                        state["seen"][pending] = datetime.now(timezone.utc).timestamp()
+                        save_state(state)
+                    # Building a fallback can take time even after a confirmed
+                    # rejection. Recheck the clock immediately before each POST.
+                    current = datetime.now(timezone.utc)
+                    if (not publication_allowed(current)
+                            or current.astimezone(TZ).date() != now_local_date
+                            or not news_fresh_enough(article, current)):
+                        raise PublicationWindowClosed()
+
+                try:
+                    sent_image = post_telegram(
+                        message, token, channel, article.url, image_url, caption,
+                        before_send=before_send,
+                    )
+                except DeliveryUnknown:
+                    state["seen"][pending] = datetime.now(timezone.utc).timestamp()
+                    save_state(state)
+                    LOG.warning("Telegram не подтвердил отправку. Повтор заблокирован для %s.", article_id(article))
+                    break
+                except (DeliveryRejected, PublicationWindowClosed) as exc:
+                    state["seen"].pop(pending, None)
+                    save_state(state)
+                    if isinstance(exc, PublicationWindowClosed):
+                        LOG.info("Время публикации истекло. Отправка остановлена.")
+                    else:
+                        LOG.warning("Telegram явно отклонил отправку. Новость остаётся доступна для следующего запуска.")
+                    break
+                state["seen"].pop(pending, None)
             sent += 1
-            stamp = now.timestamp()
+            stamp = datetime.now(timezone.utc).timestamp()
             if sent_image and image_url:
                 state.setdefault("photos", {})[photo_url_key(image_url)] = stamp
                 if fingerprint:
@@ -1980,7 +2082,9 @@ def run() -> None:
             LOG.info("Публикация %s/%s: %s (%s)", sent, remaining, article.title[:60], article.source)
             time.sleep(2)
         except Exception as exc:
-            LOG.warning("Пропущена новость %s: %s", article.title[:70], exc)
+            LOG.warning("Остановлена обработка новости %s (%s)", article_id(article), type(exc).__name__)
+            if attempted:
+                break
     LOG.info("Всего новых публикаций: %s", sent)
 
 

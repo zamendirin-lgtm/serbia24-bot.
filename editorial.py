@@ -145,6 +145,105 @@ SYSTEM_RULES = """Ты выпускающий редактор РУССКОЯЗ�
 class EditorialError(ValueError):
     """Draft is unsuitable for automatic publication."""
 
+
+class _EditorUnavailable(EditorialError):
+    """Transport or endpoint failure only, never a judgement on a story."""
+
+
+# Each scheduled invocation is a fresh Python process. Don't keep asking a
+# rate-limited model to process every remaining candidate in that invocation.
+_unavailable_models: set[str] = set()
+_GROQ_PRIMARY = "openai/gpt-oss-120b"
+_GROQ_BACKUP = "openai/gpt-oss-20b"
+
+
+def _editor_post(url: str, model: str, headers: dict, payload: dict, timeout: int) -> dict:
+    if model in _unavailable_models:
+        raise _EditorUnavailable("Модель временно недоступна")
+    response = None
+    try:
+        response = requests.post(url, headers=headers, json=payload, timeout=timeout,
+                                 allow_redirects=False)
+        response.raise_for_status()
+        if getattr(response, "status_code", 200) != 200:
+            raise requests.HTTPError(response=response)
+    except requests.RequestException as exc:
+        # Never log the URL, headers, exception text or provider response.
+        if response is None:
+            response = getattr(exc, "response", None)
+        status = getattr(response, "status_code", None)
+        LOG.warning("ИИ-модель %s, HTTP %s (%s)", model,
+                    status if type(status) is int else "—", type(exc).__name__)
+        if type(status) is int and 400 <= status < 500:
+            try:
+                error = response.json().get("error", {})
+                reason = " ".join(str(error.get(k, "")) for k in ("type", "code", "message"))
+            except (AttributeError, TypeError, ValueError):
+                reason = ""
+            if re.search(r"content[_ -]?(?:filter|policy)|moderation|safety|blocked|refusal|"
+                         r"json_validate_failed|failed to generate json", reason, re.I):
+                raise EditorialError("Провайдер отклонил материал") from None
+        _unavailable_models.add(model)
+        raise _EditorUnavailable("Сервис редактора временно недоступен") from None
+    try:
+        data = response.json()
+    except ValueError:
+        raise EditorialError("Некорректный ответ редактора") from None
+    if not isinstance(data, dict):
+        raise EditorialError("Некорректный ответ редактора")
+    return data
+
+
+def _groq_json(payload: dict, api_key: str, *, correction: bool) -> dict:
+    models = (payload["model"],) if correction else (payload["model"], _GROQ_BACKUP)
+    for model in dict.fromkeys(models):
+        try:
+            response = _editor_post(
+                "https://api.groq.com/openai/v1/chat/completions", model,
+                {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                {**payload, "model": model}, 32,
+            )
+        except _EditorUnavailable:
+            if correction:
+                raise EditorialError("Не удалось подтвердить исправления редактора") from None
+            continue
+        try:
+            choice = response["choices"][0]
+            if choice.get("finish_reason") not in (None, "stop") or choice["message"].get("refusal"):
+                raise EditorialError("Модель не подтвердила выпуск материала")
+            result = json.loads(choice["message"]["content"])
+            if not isinstance(result, dict):
+                raise EditorialError("Отсутствует решение редактора")
+        except EditorialError:
+            raise
+        except (AttributeError, KeyError, IndexError, TypeError, ValueError):
+            raise EditorialError("Некорректный ответ редактора Groq") from None
+        payload["model"] = model  # Corrections stay with the model that answered.
+        return result
+    raise _EditorUnavailable("Не удалось проверить новость через Groq")
+
+
+def _gemini_json(payload: dict, model: str, api_key: str) -> dict:
+    if not re.fullmatch(r"gemini-[a-zA-Z0-9.-]{3,60}", model):
+        raise EditorialError("Недопустимая ИИ-модель")
+    data = _editor_post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+        model, {"x-goog-api-key": api_key, "Content-Type": "application/json"}, payload, 28,
+    )
+    try:
+        candidate = data["candidates"][0]
+        if candidate.get("finishReason") not in (None, "STOP"):
+            raise EditorialError("Модель не подтвердила выпуск материала")
+        result = json.loads("".join(p["text"] for p in candidate["content"]["parts"] if not p.get("thought")))
+        if not isinstance(result, dict):
+            raise EditorialError("Отсутствует решение редактора")
+        return result
+    except EditorialError:
+        raise
+    except (AttributeError, KeyError, IndexError, TypeError, ValueError):
+        raise EditorialError("Некорректный ответ редактора Gemini") from None
+
+
 class MissingConditionError(ValueError):
     """Important conditions of the reported rule were omitted by the editor."""
 
@@ -325,6 +424,9 @@ def split_readable_paragraphs(parts: list[str]) -> list[str]:
 def _basic_checks(title: str, paragraphs: list[str] | tuple[str, ...],
                   factual_input: str, *,
                   require_cultural_context: bool = True) -> EditedNews:
+    if (not isinstance(title, str) or not isinstance(paragraphs, (list, tuple))
+            or not all(isinstance(p, str) for p in paragraphs)):
+        raise EditorialError("Некорректный формат заголовка или абзацев")
     title = _clean(title)
     parts = split_readable_paragraphs([_clean(p) for p in paragraphs])
     if not 12 <= len(title) <= 160:
@@ -435,18 +537,10 @@ def edit_with_groq(source_title: str, source_paragraphs: list[str],
                 "не превышай 420 символов на один абзац. "
                 "Конкретная причина отклонения: " + last_problem[:220]
             )
+        parsed = _groq_json(payload, api_key, correction=bool(attempt))
+        if parsed.get("publish") is not True:
+            raise EditorialError("Groq-редактор отклонил недостаточно содержательную новость")
         try:
-            response = requests.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={"Authorization": f"Bearer {api_key}",
-                         "Content-Type": "application/json"},
-                json=payload, timeout=32,
-            )
-            response.raise_for_status()
-            result = response.json()
-            parsed = json.loads(result["choices"][0]["message"]["content"])
-            if not parsed.get("publish"):
-                raise EditorialError("Groq-редактор отклонил недостаточно содержательную новость")
             edited = _basic_checks(
                 parsed.get("title", ""), parsed.get("paragraphs", []), original,
                 # Let the independent proofreader resolve unexplained terms.
@@ -467,20 +561,14 @@ def edit_with_groq(source_title: str, source_paragraphs: list[str],
                 "Groq дважды вернул неполное объяснение правил или некорректный язык"
             ) from None
         except EditorialError as exc:
-            # Explicit rejection for insufficient facts is not recoverable by
-            # padding it with invented material. Other mistakes, such as an
-            # overlong paragraph, can be corrected once by rewriting.
-            if "отклонил недостаточно содержательную" in str(exc):
-                raise
+            # A correctable draft may be rewritten once by the same editor.
             if attempt == 0:
                 last_problem = str(exc)
                 LOG.warning("Черновик Groq не прошёл проверку (%s), исправляем один раз", type(exc).__name__)
                 continue
             raise
-        except (requests.RequestException, KeyError, IndexError, TypeError,
-                ValueError) as exc:
-            LOG.warning("Groq-редактор недоступен: %s", type(exc).__name__)
-            raise EditorialError("Не удалось проверить новость через Groq") from None
+        except (AttributeError, KeyError, IndexError, TypeError, ValueError):
+            raise EditorialError("Некорректные поля материала Groq") from None
     raise EditorialError("Groq не смог выдать русскоязычный материал")
 
 
@@ -513,23 +601,9 @@ def edit_with_gemini(source_title: str, source_paragraphs: list[str],
             },
         },
     }
-    # Explicit allowlist; env must not turn this into an arbitrary HTTP target.
-    if not re.fullmatch(r"gemini-[a-zA-Z0-9.-]{3,60}", model):
-        raise EditorialError("Недопустимая ИИ-модель")
     try:
-        response = requests.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
-            json=payload, timeout=28,
-        )
-        response.raise_for_status()
-        result = response.json()
-        output = "".join(
-            part.get("text", "")
-            for part in result["candidates"][0]["content"]["parts"]
-        )
-        parsed = json.loads(output)
-        if not parsed.get("publish"):
+        parsed = _gemini_json(payload, model, api_key)
+        if parsed.get("publish") is not True:
             raise EditorialError("ИИ-редактор отклонил недостаточно понятную новость")
         candidate = _basic_checks(
             parsed.get("title", ""), parsed.get("paragraphs", []),
@@ -625,12 +699,25 @@ def review_with_groq(
     api_key: str,
     model: str = "openai/gpt-oss-120b",
 ) -> EditedNews:
+    return _review(article_title, factual_paragraphs, first_draft,
+                   api_key=api_key, model=model, gemini=False)
+
+
+def _review(
+    article_title: str,
+    factual_paragraphs: list[str],
+    first_draft: EditedNews,
+    *,
+    api_key: str,
+    model: str,
+    gemini: bool,
+) -> EditedNews:
     """Independent second editorial pass + strict scored 8/10 decision.
 
     Give the reviewer one correction attempt for missing context, unidiomatic
     prose or inaccurate action status. Never publish a failed second attempt.
     """
-    if model not in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+    if not gemini and model not in (_GROQ_PRIMARY, _GROQ_BACKUP):
         raise EditorialError("Неизвестная модель Groq для редакторской проверки")
     factual = " ".join(
         [article_title, *factual_paragraphs, first_draft.title, first_draft.text]
@@ -664,20 +751,18 @@ def review_with_groq(
             "include_reasoning": False,
             "stream": False,
         }
-        try:
-            response = requests.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={"Authorization": f"Bearer {api_key}",
-                         "Content-Type": "application/json"},
-                json=payload, timeout=32,
-            )
-            response.raise_for_status()
-            response_data = response.json()
-            checked = json.loads(response_data["choices"][0]["message"]["content"])
-        except (requests.RequestException, KeyError, IndexError, TypeError,
-                ValueError) as exc:
-            LOG.warning("Дополнительная ИИ-вычитка недоступна: %s", type(exc).__name__)
-            raise EditorialError("Дополнительная ИИ-вычитка не завершилась") from None
+        if gemini:
+            checked = _gemini_json({
+                "systemInstruction": {"parts": [{"text": REVIEWER_RULES}]},
+                "contents": [{"role": "user", "parts": [{
+                    "text": json.dumps(user_request, ensure_ascii=False),
+                }]}],
+                "generationConfig": {"temperature": 0.15, "maxOutputTokens": 1800,
+                                     "responseMimeType": "application/json"},
+            }, model, api_key)
+        else:
+            checked = _groq_json(payload, api_key, correction=bool(attempt))
+            model = payload["model"]
 
         if not isinstance(checked, dict) or checked.get("approved") is not True:
             raise EditorialError("Второй ИИ-редактор отклонил непонятную новость")
@@ -712,7 +797,7 @@ def review_with_groq(
             grade.total, grade.scores["clarity"], grade.scores["completeness"],
             grade.scores["russian"], grade.scores["headline"], grade.scores["fidelity"],
         )
-        return EditedNews(final.title, final.paragraphs, "groq+review")
+        return EditedNews(final.title, final.paragraphs, "ai+review" if gemini else "groq+review")
 
     raise EditorialError("Невозможно подготовить понятную и точную новость")
 
@@ -727,37 +812,44 @@ def edit_news(source_title: str, source_paragraphs: list[str],
     gemini_key = (
         os.getenv("GEMINI_API_KEY", "") or os.getenv("GOOGLE_API_KEY", "")
     ).strip()
+    strict = os.getenv("EDITOR_REVIEW_ENABLED", "0").strip() == "1"
+    if strict and not groq_key:
+        raise EditorialError("Не настроен Groq для обязательной проверки качества 8/10")
+    first = None
     if groq_key:
+        model = os.getenv("GROQ_MODEL", _GROQ_PRIMARY)
         try:
             first = edit_with_groq(
                 source_title, source_paragraphs, title_ru, draft_ru,
-                api_key=groq_key,
-                model=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
+                api_key=groq_key, model=model,
             )
-            if os.getenv("EDITOR_REVIEW_ENABLED", "0").strip() == "1":
+        except EditorialError as exc:
+            # Old non-strict integrations signal a transport failure by this
+            # exact message. Strict mode accepts only typed transport failures.
+            legacy_outage = not strict and str(exc) == "Не удалось проверить новость через Groq"
+            if not gemini_key or not (isinstance(exc, _EditorUnavailable) or legacy_outage):
+                raise
+        else:
+            if not strict:
+                return first
+            try:
                 return review_with_groq(
                     source_title, source_paragraphs, first,
                     api_key=groq_key,
-                    model="openai/gpt-oss-120b",
+                    model=_GROQ_BACKUP if model == _GROQ_BACKUP else _GROQ_PRIMARY,
                 )
-            return first
-        except EditorialError as exc:
-            # A rejected or unscored final review must NEVER become an
-            # unreviewed Gemini post. Fail closed rather than lowering quality.
-            if os.getenv("EDITOR_REVIEW_ENABLED", "0").strip() == "1":
-                LOG.warning("Не публикуем новость: обязательная оценка 8/10 не получена (%s)", type(exc).__name__)
-                raise
-            if "отклонил недостаточно содержательную" in str(exc):
-                raise
-            if not gemini_key:
-                raise
-            LOG.info("Groq недоступен, пробуем резервный Gemini без строгого режима")
-    if os.getenv("EDITOR_REVIEW_ENABLED", "0").strip() == "1":
-        raise EditorialError("Не настроен Groq для обязательной проверки качества 8/10")
+            except _EditorUnavailable:
+                if not gemini_key:
+                    raise
     if gemini_key:
-        return edit_with_gemini(
-            source_title, source_paragraphs, title_ru, draft_ru,
-            api_key=gemini_key,
-            model=os.getenv("EDITOR_MODEL", "gemini-3.5-flash-lite"),
-        )
+        model = os.getenv("EDITOR_MODEL", "gemini-3.5-flash-lite")
+        if first is None:
+            first = edit_with_gemini(
+                source_title, source_paragraphs, title_ru, draft_ru,
+                api_key=gemini_key, model=model,
+            )
+        if strict:
+            return _review(source_title, source_paragraphs, first,
+                           api_key=gemini_key, model=model, gemini=True)
+        return first
     return conservative_polish(title_ru, draft_ru)
