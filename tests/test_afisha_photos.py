@@ -159,7 +159,7 @@ class AfishaLicensedPhotoTests(unittest.TestCase):
 
     def test_telegram_uses_verified_commons_photo(self):
         sent = Mock(ok=True)
-        sent.json.return_value = {"ok": True}
+        sent.json.return_value = {"ok": True, "result": {"message_id": 1, "photo": [{"file_id": "p"}]}}
         session = Mock()
         session.post.return_value = sent
         image = "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Example.jpg"
@@ -168,14 +168,11 @@ class AfishaLicensedPhotoTests(unittest.TestCase):
         self.assertTrue(session.post.call_args.args[0].endswith("sendPhoto"))
 
     def test_telegram_blocks_injected_other_host(self):
-        sent = Mock(ok=True)
-        sent.json.return_value = {"ok": True}
         session = Mock()
-        session.post.return_value = sent
-        self.assertTrue(publish(session, "fake", "@afisha", "Текст", "https://source.example/a",
-                                "https://evil.example/photo.jpg", licensed_commons=True))
-        self.assertTrue(session.post.call_args.args[0].endswith("sendMessage"))
-        self.assertTrue(session.post.call_args.kwargs["json"]["link_preview_options"]["is_disabled"])
+        self.assertFalse(publish(session, "fake", "@afisha", "Текст", "https://source.example/a",
+                                 "https://evil.example/photo.jpg", licensed_commons=True))
+        session.post.assert_not_called()
+        session.get.assert_not_called()
 
 
 if __name__ == "__main__":

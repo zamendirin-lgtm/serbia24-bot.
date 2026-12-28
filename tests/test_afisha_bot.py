@@ -184,20 +184,14 @@ class AfishaTests(unittest.TestCase):
         self.assertFalse(safe_source_url("https://evil.test/event"))
         self.assertFalse(safe_source_url("http://novisad.travel/event"))
 
-    def test_telegram_disables_foreign_source_preview(self):
-        response = Mock(ok=True)
-        response.json.return_value = {"ok": True}
+    def test_missing_photo_never_sends_plain_text_or_link_preview(self):
         session = Mock()
-        session.post.return_value = response
-        self.assertTrue(publish(session, "private-test", "@afisha", "Sample", URL))
-        payload = session.post.call_args.kwargs["json"]
-        self.assertTrue(payload["link_preview_options"]["is_disabled"])
-        self.assertNotIn("url", payload["link_preview_options"])
-        self.assertTrue(session.post.call_args.args[0].endswith("/sendMessage"))
+        self.assertFalse(publish(session, "private-test", "@afisha", "Sample", URL))
+        session.post.assert_not_called()
 
     def test_official_poster_uses_send_photo_and_russian_caption(self):
         response = Mock(ok=True)
-        response.json.return_value = {"ok": True}
+        response.json.return_value = {"ok": True, "result": {"message_id": 1, "photo": [{"file_id": "p"}]}}
         session = Mock()
         session.post.return_value = response
         poster = "https://novisad.travel/wp-content/uploads/2019/05/To-Be-Punk-festival-2026_1.jpeg"
@@ -209,15 +203,12 @@ class AfishaTests(unittest.TestCase):
         self.assertIn("Панк-фестиваль", payload["caption"])
         self.assertNotIn("link_preview_options", payload)
 
-    def test_untrusted_poster_falls_back_to_text_without_preview(self):
-        response = Mock(ok=True)
-        response.json.return_value = {"ok": True}
+    def test_untrusted_poster_never_publishes_plain_text(self):
         session = Mock()
-        session.post.return_value = response
-        self.assertTrue(publish(session, "private-test", "@afisha", "Sample",
-                                URL, "https://example.com/poster.jpg"))
-        self.assertTrue(session.post.call_args.args[0].endswith("/sendMessage"))
-        self.assertTrue(session.post.call_args.kwargs["json"]["link_preview_options"]["is_disabled"])
+        self.assertFalse(publish(session, "private-test", "@afisha", "Sample",
+                                 URL, "https://example.com/poster.jpg"))
+        session.post.assert_not_called()
+        session.get.assert_not_called()
 
     def test_tourism_event_cover_extracted_without_jsonld_image(self):
         from afisha_bot import official_event_poster
@@ -242,7 +233,7 @@ class AfishaTests(unittest.TestCase):
         image_bytes = b"\xff\xd8\xff" + b"x" * 2200
         downloaded = Mock(content=image_bytes)
         uploaded = Mock(ok=True)
-        uploaded.json.return_value = {"ok": True}
+        uploaded.json.return_value = {"ok": True, "result": {"message_id": 1, "photo": [{"file_id": "p"}]}}
         session = Mock()
         session.post.side_effect = [response, uploaded]
         session.get.return_value = downloaded
@@ -255,16 +246,13 @@ class AfishaTests(unittest.TestCase):
 
     def test_failed_photo_never_falls_back_to_foreign_preview(self):
         photo_error = Mock(ok=False, status_code=400)
-        text_success = Mock(ok=True)
-        text_success.json.return_value = {"ok": True}
         session = Mock()
-        session.post.side_effect = [photo_error, text_success]
+        session.post.return_value = photo_error
         session.get.side_effect = requests.RequestException("image unavailable")
         poster = "https://novisad.travel/wp-content/uploads/2019/10/upad.jpg"
-        self.assertTrue(publish(session, "private-test", "@afisha", "Афиша", URL, poster))
-        last = session.post.call_args.kwargs["json"]
-        self.assertTrue(last["link_preview_options"]["is_disabled"])
-        self.assertTrue(session.post.call_args.args[0].endswith("sendMessage"))
+        self.assertFalse(publish(session, "private-test", "@afisha", "Афиша", URL, poster))
+        session.post.assert_called_once()
+        self.assertTrue(session.post.call_args.args[0].endswith("sendPhoto"))
 
     def test_photo_path_rejects_html_and_unofficial_urls(self):
         from afisha_bot import _official_poster

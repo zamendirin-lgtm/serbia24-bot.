@@ -92,7 +92,7 @@ class OfficialMtsImageTests(unittest.TestCase):
     def test_real_image_takes_priority_over_prepared_branded_card(self):
         session = Mock()
         ok = Mock(ok=True)
-        ok.json.return_value = {"ok": True}
+        ok.json.return_value = {"ok": True, "result": {"message_id": 1, "photo": [{"file_id": "p"}]}}
         session.post.return_value = ok
         result = publish(session, "secret-test", "@afisha", "Игор покажет фокусы",
                          EVENT_URL, OFFICIAL_POSTER, generated_card=b"fallback")
@@ -104,7 +104,7 @@ class OfficialMtsImageTests(unittest.TestCase):
         session = Mock()
         error = Mock(ok=False, status_code=400)
         ok = Mock(ok=True)
-        ok.json.return_value = {"ok": True}
+        ok.json.return_value = {"ok": True, "result": {"message_id": 1, "photo": [{"file_id": "p"}]}}
         session.post.side_effect = [error, ok]
         response = Mock(content=b"\xff\xd8\xff" + b"p" * 2048)
         response.raise_for_status.return_value = None
@@ -119,7 +119,7 @@ class OfficialMtsImageTests(unittest.TestCase):
         session = Mock()
         fail = Mock(ok=False, status_code=400)
         ok = Mock(ok=True)
-        ok.json.return_value = {"ok": True}
+        ok.json.return_value = {"ok": True, "result": {"message_id": 1, "photo": [{"file_id": "p"}]}}
         session.post.side_effect = [fail, fail, ok]
         response = Mock(content=b"\xff\xd8\xff" + b"p" * 2048)
         response.raise_for_status.return_value = None
@@ -137,7 +137,7 @@ class OfficialMtsImageTests(unittest.TestCase):
         session = Mock()
         fail = Mock(ok=False, status_code=400)
         ok = Mock(ok=True)
-        ok.json.return_value = {"ok": True}
+        ok.json.return_value = {"ok": True, "result": {"message_id": 1, "photo": [{"file_id": "p"}]}}
         session.post.side_effect = [fail, ok]
         response = Mock(content=raw.getvalue())
         response.raise_for_status.return_value = None

@@ -31,7 +31,7 @@ def event(image=""):
 
 def success():
     response = Mock(ok=True, status_code=200)
-    response.json.return_value = {"ok": True}
+    response.json.return_value = {"ok": True, "result": {"message_id": 1, "photo": [{"file_id": "p"}]}}
     return response
 
 
@@ -70,15 +70,15 @@ class Serbia24AfishaHashtagTests(unittest.TestCase):
         input_post = "Описание\n\n#Сербия24\n\n#Сербия24"
         self.assertEqual(finalize_afisha_post(input_post), "Описание\n\n#Сербия24")
 
-    def test_text_telegram_send_enforces_footer(self):
+    def test_card_telegram_send_enforces_footer(self):
         session = Mock()
         session.post.return_value = success()
         self.assertTrue(publish(session, "fake-token", "@Serbia24Afisha",
-                                "Описание без хештега", SOURCE))
+                                "Описание без хештега", SOURCE, generated_card=b"card"))
         args = session.post.call_args
-        self.assertTrue(args.args[0].endswith("/sendMessage"))
-        self.assert_last_hashtag(args.kwargs["json"]["text"])
-        self.assertTrue(args.kwargs["json"]["link_preview_options"]["is_disabled"])
+        self.assertTrue(args.args[0].endswith("/sendPhoto"))
+        self.assert_last_hashtag(args.kwargs["data"]["caption"])
+        self.assertNotIn("link_preview_options", args.kwargs["data"])
 
     def test_photo_telegram_send_enforces_footer(self):
         session = Mock()
