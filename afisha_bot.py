@@ -472,7 +472,10 @@ def event_in_window(event: Event, now: datetime) -> bool:
     if event.end and event.end < event.start:
         return False
     if event.end:
-        if event.end.astimezone(TZ).date() < local_today:
+        local_end = event.end.astimezone(TZ)
+        if local_end.date() < local_today:
+            return False
+        if (local_end.hour or local_end.minute) and local_end <= now.astimezone(TZ):
             return False
     elif event.start.astimezone(TZ).date() < local_today:
         return False
@@ -594,12 +597,19 @@ def format_event(event: Event, title_ru: str = "", description_ru: str = "", *, 
     description = html.escape(normalize_sava_description(description_ru)[:500]) if description_ru else (
         "Подробная программа и условия — на странице организатора."
     )
-    if event.end and event.end.date() != event.start.date():
-        when = f"{event.start:%d.%m.%Y}–{event.end:%d.%m.%Y}"
-    else:
-        when = event.start.strftime("%d.%m.%Y")
-        if event.start.hour or event.start.minute:
-            when += event.start.strftime(" в %H:%M")
+    start = event.start.astimezone(TZ)
+    end = event.end.astimezone(TZ) if event.end else None
+    when = start.strftime("%d.%m.%Y")
+    timed = bool(start.hour or start.minute)
+    if timed:
+        when += start.strftime(" в %H:%M")
+    if end and end > start:
+        if end.date() != start.date():
+            when += end.strftime("–%d.%m.%Y")
+            if end.hour or end.minute:
+                when += end.strftime(" в %H:%M")
+        elif timed:
+            when += end.strftime("–%H:%M")
     # Fact-checked two-show schedule: both Sava Centar and Tickets.rs
     # list the 20 December 2026 Nutcracker at 15:00 AND 20:00.
     if (

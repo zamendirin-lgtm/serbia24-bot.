@@ -135,6 +135,16 @@ def parse_detail(markup: str, url: str, now: datetime):
                 "о Марии и волшебном Щелкунчике: Мышиный король, Королевство "
                 "сладостей и знаменитый Вальс снежинок. "
             ) + description[:140]
+    # Tickets.rs confirms both separate performances. Never override an
+    # explicit time on a rescheduled show or match by the artist alone.
+    confirmed = {
+        ("/dogadjaji/zeljko-samardzic/", "2027-01-29"): "/event/zeljko_samardzic_26455",
+        ("/dogadjaji/zeljko-samardzic-2/", "2027-01-30"): "/event/zeljko_samardzic_28753",
+    }
+    ref = confirmed.get((urlparse(source).path.rstrip("/") + "/", start.date().isoformat()))
+    if (ref and not match.group(4) and urlparse(ticket).hostname in {"www.tickets.rs", "tickets.rs"}
+            and urlparse(ticket).path.rstrip("/") == ref):
+        start = start.replace(hour=20)
     event = Event(
         url=source, title=title, city="Белград",
         venue="Сава Центар, Синий зал (Plava dvorana)",
