@@ -1,21 +1,57 @@
 {
-  "checked_at_utc": "2026-12-29T02:23:27.595429+00:00",
+  "checked_at_utc": "2026-12-29T15:47:50.606234+00:00",
   "event": "schedule",
   "tests": "skipped",
   "telegram_destination_configured": true,
   "editor_credentials_configured": true,
   "publisher_step": "success",
-  "last_post_at_utc": "2026-12-28T17:45:46.369569+00:00",
-  "hours_since_last_post": 8.6,
-  "source_counts": {},
-  "candidate_count": null,
-  "shortlist_count": null,
-  "editorial_outcome": "quiet_hours",
-  "editor_stats": {},
+  "last_post_at_utc": "2026-12-29T15:47:45.910793+00:00",
+  "hours_since_last_post": 0.0,
+  "source_counts": {
+    "approved": {
+      "count": 1,
+      "status": "events"
+    },
+    "novi_sad_tourism": {
+      "count": 13,
+      "status": "events"
+    },
+    "run_bgd": {
+      "count": 0,
+      "status": "empty"
+    },
+    "subotica": {
+      "count": 3,
+      "status": "events"
+    },
+    "sava_centar": {
+      "count": 36,
+      "status": "events"
+    },
+    "arena_and_snp": {
+      "count": 1,
+      "status": "events"
+    },
+    "local_culture": {
+      "count": 9,
+      "status": "events"
+    },
+    "mts_dvorana": {
+      "count": 37,
+      "status": "events"
+    }
+  },
+  "candidate_count": 100,
+  "shortlist_count": 24,
+  "editorial_outcome": "published",
+  "editor_stats": {
+    "groq_editorial_rejected": 1,
+    "groq_approved": 1
+  },
   "last_collection": {
-    "at": "2026-12-28T18:43:44.764748+01:00",
+    "at": "2026-12-29T16:45:24.694557+01:00",
     "outcome": "published",
-    "candidate_count": 99,
+    "candidate_count": 100,
     "shortlist_count": 24,
     "sources": {
       "approved": {
@@ -23,12 +59,12 @@
         "status": "events"
       },
       "novi_sad_tourism": {
-        "count": 14,
+        "count": 13,
         "status": "events"
       },
       "run_bgd": {
-        "count": 1,
-        "status": "events"
+        "count": 0,
+        "status": "empty"
       },
       "subotica": {
         "count": 3,
@@ -43,11 +79,11 @@
         "status": "events"
       },
       "local_culture": {
-        "count": 7,
+        "count": 9,
         "status": "events"
       },
       "mts_dvorana": {
-        "count": 36,
+        "count": 37,
         "status": "events"
       }
     },
@@ -56,5 +92,5 @@
       "groq_approved": 1
     }
   },
-  "reason": "quiet_hours"
+  "reason": "ok_or_no_change"
 }
