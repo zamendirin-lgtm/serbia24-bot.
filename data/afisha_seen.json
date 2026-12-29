@@ -1584,5 +1584,19 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "e5c85f40463ef7c6d77d73b8f80ace15ce06ebc9a5911ac492b60c125cb569d4": {
+    "url": "https://savacentar.rs/dogadjaji/club-de-classique-za-nurdor/",
+    "event_start": "2027-01-14T00:00:00+01:00",
+    "published_at": "2026-12-29T16:47:45.910793+01:00",
+    "message_id": 152,
+    "media_source": "organizer_url",
+    "topic": "concert",
+    "ai_editor": "groq",
+    "title": "Club de Classique za NURDOR",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
