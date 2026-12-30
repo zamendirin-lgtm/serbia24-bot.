@@ -1598,5 +1598,19 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "3a5285670052b5f7aef144d63995d8d2f7bed9e141e6d276346b61dee3841b35": {
+    "url": "https://lozionica.rs/pojedinacni-dogadjaj/dizajn-ambalaze-za-cokoladice/",
+    "event_start": "2027-01-09T18:00:00+01:00",
+    "published_at": "2026-12-30T15:08:45.936729+01:00",
+    "message_id": 153,
+    "media_source": "organizer_url",
+    "topic": "workshop",
+    "ai_editor": "groq",
+    "title": "Dizajn ambalaže za čokoladice",
+    "city": "Белград",
+    "venue": "Ložionica, Ulica Ideja 2",
+    "is_free": false,
+    "reminder": false
   }
 }
