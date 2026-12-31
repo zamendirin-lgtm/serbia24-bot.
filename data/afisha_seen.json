@@ -1612,5 +1612,19 @@
     "venue": "Ložionica, Ulica Ideja 2",
     "is_free": false,
     "reminder": false
+  },
+  "0a17f5a0d1fa2ba174a785350c8546bd8602012151f26afb761927be9e5cc3c8": {
+    "url": "https://savacentar.rs/dogadjaji/krcko-orascic-3/",
+    "event_start": "2027-01-14T16:00:00+01:00",
+    "published_at": "2026-12-31T15:22:48.065527+01:00",
+    "message_id": 154,
+    "media_source": "organizer_url",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Krcko Oraščić",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
