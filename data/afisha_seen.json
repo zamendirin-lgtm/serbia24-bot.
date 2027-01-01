@@ -1626,5 +1626,19 @@
     "venue": "Сава Центар, Синий зал (Plava dvorana)",
     "is_free": false,
     "reminder": false
+  },
+  "67efd0d7484eb176ada5a50f3bf992d5e04321d1e8279dd4f332ae2379e5ce94": {
+    "url": "https://lozionica.rs/pojedinacni-dogadjaj/zimski-pejzaz/",
+    "event_start": "2027-01-13T18:00:00+01:00",
+    "published_at": "2027-01-01T16:50:02.804872+01:00",
+    "message_id": 157,
+    "media_source": "organizer_url",
+    "topic": "workshop",
+    "ai_editor": "groq",
+    "title": "Zimski pejzaž",
+    "city": "Белград",
+    "venue": "Ložionica, Ulica Ideja 2",
+    "is_free": false,
+    "reminder": false
   }
 }
