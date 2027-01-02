@@ -1,21 +1,57 @@
 {
-  "checked_at_utc": "2027-01-01T22:42:41.173505+00:00",
+  "checked_at_utc": "2027-01-02T14:29:16.106315+00:00",
   "event": "schedule",
   "tests": "skipped",
   "telegram_destination_configured": true,
   "editor_credentials_configured": true,
   "publisher_step": "success",
-  "last_post_at_utc": "2027-01-01T15:50:02.804872+00:00",
-  "hours_since_last_post": 6.9,
-  "source_counts": {},
-  "candidate_count": null,
-  "shortlist_count": null,
-  "editorial_outcome": "quiet_hours",
-  "editor_stats": {},
+  "last_post_at_utc": "2027-01-02T14:29:12.102086+00:00",
+  "hours_since_last_post": 0.0,
+  "source_counts": {
+    "approved": {
+      "count": 1,
+      "status": "events"
+    },
+    "novi_sad_tourism": {
+      "count": 11,
+      "status": "events"
+    },
+    "run_bgd": {
+      "count": 0,
+      "status": "empty"
+    },
+    "subotica": {
+      "count": 2,
+      "status": "events"
+    },
+    "sava_centar": {
+      "count": 37,
+      "status": "events"
+    },
+    "arena_and_snp": {
+      "count": 2,
+      "status": "events"
+    },
+    "local_culture": {
+      "count": 6,
+      "status": "events"
+    },
+    "mts_dvorana": {
+      "count": 40,
+      "status": "events"
+    }
+  },
+  "candidate_count": 99,
+  "shortlist_count": 24,
+  "editorial_outcome": "published",
+  "editor_stats": {
+    "groq_editorial_rejected": 1,
+    "groq_approved": 1
+  },
   "last_collection": {
-    "at": "2027-01-01T16:48:06.007269+01:00",
+    "at": "2027-01-02T15:26:47.445760+01:00",
     "outcome": "published",
-    "candidate_count": 98,
+    "candidate_count": 99,
     "shortlist_count": 24,
     "sources": {
       "approved": {
@@ -47,14 +83,14 @@
         "status": "events"
       },
       "mts_dvorana": {
-        "count": 39,
+        "count": 40,
         "status": "events"
       }
     },
     "editor_stats": {
-      "groq_editorial_rejected": 6,
+      "groq_editorial_rejected": 1,
       "groq_approved": 1
     }
   },
-  "reason": "quiet_hours"
+  "reason": "ok_or_no_change"
 }
