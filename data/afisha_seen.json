@@ -1640,5 +1640,19 @@
     "venue": "Ložionica, Ulica Ideja 2",
     "is_free": false,
     "reminder": false
+  },
+  "504943c0c4714339d73440bfbc70ebf3b2be68111558fa2697020a7763949a71": {
+    "url": "https://savacentar.rs/dogadjaji/sledeci-put-kada-dotaknes-dno-8/",
+    "event_start": "2027-01-17T00:00:00+01:00",
+    "published_at": "2027-01-02T15:29:12.102086+01:00",
+    "message_id": 158,
+    "media_source": "organizer_url",
+    "topic": "theatre",
+    "ai_editor": "groq",
+    "title": "Sledeći put kada dotakneš dno",
+    "city": "Белград",
+    "venue": "Сава Центар, Синий зал (Plava dvorana)",
+    "is_free": false,
+    "reminder": false
   }
 }
